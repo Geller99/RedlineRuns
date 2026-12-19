@@ -230,7 +230,10 @@ type BoostVoice = {
   readonly spool: { readonly base: number; readonly climb: number; readonly gain: number };
   readonly build: number;
   readonly from: number;
-  readonly flutter: { readonly start: number; readonly end: number; readonly lengthS: number; readonly band: number; readonly gain: number } | null;
+  readonly flutter: {
+    readonly start: number; readonly end: number; readonly lengthS: number; readonly band: number; readonly gain: number;
+    readonly delayS?: number; // how long after the shift starts it lets go (a ProCharger's hiss comes after the shift)
+  } | null;
   readonly whine: {
     readonly perRpm: number; readonly wave: OscillatorType; readonly band: number; readonly q: number; readonly gain: number; readonly power: number;
   } | null;
@@ -246,6 +249,12 @@ const BOOST_VOICES: Record<BoostSound, BoostVoice> = {
   twinScroll: { spool: { base: 1400, climb: 4200, gain: 0.11 }, build: 3.4, from: 0.28, flutter: { start: 28, end: 20, lengthS: 0.25, band: 2200, gain: 0.26 }, whine: null },
   // a factory twin-turbo: a softer, lower whistle and a quick muted flutter (the valve recirculates)
   oemTwin: { spool: { base: 1200, climb: 3300, gain: 0.08 }, build: 3.8, from: 0.25, flutter: { start: 24, end: 16, lengthS: 0.22, band: 1300, gain: 0.16 }, whine: null },
+  // a big turbo's compressor surge: a long heavy "stu-tu-tu-tu", then a loud "vrrr" as it spools back up
+  surge: { spool: { base: 1500, climb: 5600, gain: 0.19 }, build: 2, from: 0.35, flutter: { start: 13, end: 8, lengthS: 0.75, band: 1150, gain: 0.4 }, whine: null },
+  // the "sneeze": a sharp "pssht-chu" from the blow-off valve, short and bright
+  sneeze: { spool: { base: 1500, climb: 4600, gain: 0.12 }, build: 3, from: 0.3, flutter: { start: 45, end: 30, lengthS: 0.16, band: 3200, gain: 0.42 }, whine: null },
+  // a darker turbo: a deep low whistle and a slow low flutter
+  darkTurbo: { spool: { base: 850, climb: 2700, gain: 0.15 }, build: 2.4, from: 0.3, flutter: { start: 15, end: 9, lengthS: 0.45, band: 850, gain: 0.3 }, whine: null },
   // diesel: a deep whoosh as it spools, a low puff on a shift
   diesel: { spool: { base: 500, climb: 1400, gain: 0.2 }, build: 1.4, from: 0.2, flutter: { start: 7, end: 5, lengthS: 0.3, band: 450, gain: 0.3 }, whine: null },
   // ── Superchargers: belt-driven, so no lag, and all of them round (no harsh buzz) ──
@@ -257,8 +266,11 @@ const BOOST_VOICES: Record<BoostSound, BoostVoice> = {
   roots: { spool: NO_SPOOL, build: 8, from: 0, flutter: null, whine: { perRpm: 0.4, wave: "triangle", band: 1500, q: 1.2, gain: 0.28, power: 2 } },
   // factory luxury blowers (Audi 3.0T, Range Rover 5.0, CT5-V): a muted hum you feel more than hear
   luxury: { spool: NO_SPOOL, build: 8, from: 0, flutter: null, whine: { perRpm: 0.48, wave: "sine", band: 1800, q: 1, gain: 0.16, power: 2 } },
-  // procharger: centrifugal, so the whine climbs hard with the revs; the bypass valve goes "pssh" on a shift
-  procharger: { spool: NO_SPOOL, build: 8, from: 0.2, flutter: { start: 140, end: 140, lengthS: 0.35, band: 2800, gain: 0.26 }, whine: { perRpm: 0.9, wave: "triangle", band: 3200, q: 1.5, gain: 0.42, power: 3 } },
+  // a big blower down low: a deep, smooth hum
+  darkBlower: { spool: NO_SPOOL, build: 8, from: 0, flutter: null, whine: { perRpm: 0.3, wave: "sine", band: 1000, q: 0.9, gain: 0.32, power: 2 } },
+  // procharger: centrifugal, so the whine "vroooom"s up hard with the revs; just after the shift the bypass valve
+  // lets the charge go as a long smooth "kishhhhh" (the chop runs too fast to hear, so it's a clean hiss)
+  procharger: { spool: NO_SPOOL, build: 8, from: 0.2, flutter: { start: 1800, end: 1800, lengthS: 0.8, band: 3400, gain: 0.3, delayS: 0.12 }, whine: { perRpm: 0.9, wave: "triangle", band: 3200, q: 1.5, gain: 0.42, power: 3 } },
 };
 
 // Each car's own slight pitch: 0.9 … 1.1 from its id, so two cars with the same kind of boost still differ.
@@ -301,12 +313,15 @@ const breathe = (
   const flutter = sound?.flutter ?? null;
   if (flutter && shifting && !voice.wasShifting && voice.boost > 0.25) {
     const peak = (0.18 + flutter.gain * voice.boost) * proximity;
-    voice.flutterBand.frequency.setValueAtTime(flutter.band * pitch, now);
-    voice.flutterLfo.frequency.setValueAtTime((flutter.start + voice.boost * 8) * pitch, now); // a slightly different chatter per car
-    voice.flutterLfo.frequency.linearRampToValueAtTime(flutter.end * pitch, now + flutter.lengthS * 0.9); // the flutter slows as it empties
+    const at = now + (flutter.delayS ?? 0); // when the valve lets go: at once, or just after the shift
+    voice.flutterBand.frequency.setValueAtTime(flutter.band * pitch, at);
+    voice.flutterLfo.frequency.cancelScheduledValues(now);
+    voice.flutterLfo.frequency.setValueAtTime((flutter.start + voice.boost * 8) * pitch, at); // a slightly different chatter per car
+    voice.flutterLfo.frequency.linearRampToValueAtTime(flutter.end * pitch, at + flutter.lengthS * 0.9); // the flutter slows as it empties
     voice.flutterEnv.gain.cancelScheduledValues(now);
-    voice.flutterEnv.gain.setValueAtTime(peak, now);
-    voice.flutterEnv.gain.exponentialRampToValueAtTime(0.0001, now + flutter.lengthS);
+    voice.flutterEnv.gain.setValueAtTime(0.0001, now);
+    voice.flutterEnv.gain.setValueAtTime(peak, at);
+    voice.flutterEnv.gain.exponentialRampToValueAtTime(0.0001, at + flutter.lengthS);
     voice.boost *= 0.25; // the boost is gone: it has to build again in the next gear
   }
   voice.wasShifting = shifting;

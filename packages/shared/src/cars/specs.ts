@@ -27,7 +27,9 @@ export const CAR_HP: Readonly<Record<string, number>> = {
   "infiniti-g37-twin-turbo": 600, "corvette-z06-twin-turbo": 900, "chevrolet-corvette-c8-twin-turbo": 1000,
   "mustang-gt-procharged": 750, "chevrolet-camaro-ss-turbo": 800, "nissan-350z-twin-turbo": 500, "mazda-mx-5-turbo": 300,
   "toyota-gr86-supercharged": 340, "bmw-m3-e46-supercharged": 500, "honda-civic-ek-procharged": 400,
-  "bmw-m550d": 400, "audi-r10-tdi": 650,
+  "bmw-m550d": 400, "audi-r10-tdi": 650, "infiniti-g37-procharged": 560, "infiniti-g37-supercharged": 480,
+  "honda-civic-ek-turbo": 520, "honda-civic-ek-supercharged": 260, "lexus-is-f-supercharged": 560,
+  "dodge-charger-scat-pack-supercharged": 780, "nissan-370z-turbo": 560, "toyota-gr-supra-big-turbo": 750,
 };
 
 export const carHp = (carId: string): number | null => CAR_HP[carId] ?? null;

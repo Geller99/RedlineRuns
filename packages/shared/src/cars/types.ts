@@ -16,14 +16,17 @@ export type Transmission = {
 
 // What the boost sounds like. Leave it off and the induction picks: turbo → twinScroll, supercharged → roots.
 // Turbos: garrett (a big single: loud whistle, long "stu-tu-tu"), twinScroll (quick spool, short crisp flutter),
-// oemTwin (a factory twin-turbo: softer whistle, a quick muted flutter), diesel (deep whoosh, a low puff per shift).
+// oemTwin (a factory twin-turbo: softer whistle, a quick muted flutter), diesel (deep whoosh, a low puff per shift),
+// surge (a big turbo's compressor surge: a long heavy "stu-tu-tu-tu", a loud "vrrr" spool, again every shift),
+// sneeze (a sharp "pssht-chu" blow-off on each shift), darkTurbo (a deep low whistle and a low slow flutter).
 // Superchargers, all smooth (no harsh buzz): hellcat (the big aggressive whine), twinScrew (Whipple / Eaton TVS:
 // a clear singing whine), roots (a classic blower: a low round hum), luxury (Audi 3.0T, Range Rover 5.0, CT5-V:
-// a muted hum you feel more than hear), procharger (belt-driven centrifugal: climbs hard, "pssh" on each shift).
+// a muted hum you feel more than hear), darkBlower (a big blower down low: a deep, smooth hum),
+// procharger (belt-driven centrifugal: the whine screams up a gear, then "kishhhh" just after each shift).
 // Every car also gets its own slight pitch, so no two cars of a kind sound the same.
 export type BoostSound =
-  | "garrett" | "twinScroll" | "oemTwin" | "diesel"
-  | "hellcat" | "twinScrew" | "roots" | "luxury" | "procharger";
+  | "garrett" | "twinScroll" | "oemTwin" | "diesel" | "surge" | "sneeze" | "darkTurbo"
+  | "hellcat" | "twinScrew" | "roots" | "luxury" | "darkBlower" | "procharger";
 
 export type CarProfile = {
   readonly id: string;
