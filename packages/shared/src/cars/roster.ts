@@ -37,7 +37,7 @@ export const roster: readonly CarProfile[] = [
     id: "challenger-hellcat", displayName: "Challenger Hellcat", engineName: "6.2 HEMI SC",
     redlineRpm: 6500, revLimiterRpm: 6850, cylinderCount: 8, soundTimbre: 0.3,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "elite", induction: "supercharged", look: { color: "#af73f5", bodyStyle: "muscle" },
+    tier: "elite", induction: "supercharged", boostSound: "hellcat", look: { color: "#af73f5", bodyStyle: "muscle" },
   },
   {
     // the real LFA uses a single-clutch automated gearbox; closest fit here is "dct"
@@ -116,19 +116,19 @@ export const roster: readonly CarProfile[] = [
     id: "camaro-zl1", displayName: "Camaro ZL1", engineName: "LT4 V8 SC",
     redlineRpm: 6500, revLimiterRpm: 6850, cylinderCount: 8, soundTimbre: 0.22,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "sport", induction: "supercharged", look: { color: "#67c9cc", bodyStyle: "muscle" },
+    tier: "sport", induction: "supercharged", boostSound: "twinScrew", look: { color: "#67c9cc", bodyStyle: "muscle" },
   },
   {
     id: "amg-gt", displayName: "AMG GT", engineName: "M178 V8",
     redlineRpm: 7000, revLimiterRpm: 7350, cylinderCount: 8, soundTimbre: 0.35,
     drivetrain: "RWD", transmission: { kind: "dct", gearCount: 7, shiftTimeSeconds: 0.1 },
-    tier: "sport", induction: "turbo", look: { color: "#93a6bd", bodyStyle: "coupe" },
+    tier: "sport", induction: "turbo", boostSound: "oemTwin", look: { color: "#93a6bd", bodyStyle: "coupe" },
   },
   {
     id: "mclaren-720s", displayName: "McLaren 720S", engineName: "M840T V8",
     redlineRpm: 8500, revLimiterRpm: 8950, cylinderCount: 8, soundTimbre: 0.79,
     drivetrain: "RWD", transmission: { kind: "dct", gearCount: 7, shiftTimeSeconds: 0.1 },
-    tier: "kami", induction: "turbo", unlock: "OUTLAW", look: { color: "#ff8c45", bodyStyle: "coupe" },
+    tier: "kami", induction: "turbo", boostSound: "oemTwin", unlock: "OUTLAW", look: { color: "#ff8c45", bodyStyle: "coupe" },
   },
   {
     id: "gr-yaris", displayName: "GR Yaris", engineName: "G16E Turbo I3",
@@ -158,13 +158,13 @@ export const roster: readonly CarProfile[] = [
     id: "infiniti-q60-red-sport-400", displayName: "Infiniti Q60 Red Sport 400", engineName: "VR30DDTT V6",
     redlineRpm: 6800, revLimiterRpm: 7150, cylinderCount: 6, soundTimbre: 0.57,
     drivetrain: "RWD", transmission: { kind: "automatic", gearCount: 7, shiftTimeSeconds: 0.25 },
-    tier: "elite", induction: "turbo", look: { color: "#c44e62", bodyStyle: "coupe" },
+    tier: "elite", induction: "turbo", boostSound: "oemTwin", look: { color: "#c44e62", bodyStyle: "coupe" },
   },
   {
     id: "infiniti-q50-red-sport-400", displayName: "Infiniti Q50 Red Sport 400", engineName: "VR30DDTT V6",
     redlineRpm: 6800, revLimiterRpm: 7150, cylinderCount: 6, soundTimbre: 0.57,
     drivetrain: "AWD", transmission: { kind: "automatic", gearCount: 7, shiftTimeSeconds: 0.25 },
-    tier: "elite", induction: "turbo", look: { color: "#657c9b", bodyStyle: "hatch" },
+    tier: "elite", induction: "turbo", boostSound: "oemTwin", look: { color: "#657c9b", bodyStyle: "hatch" },
   },
   {
     id: "nissan-350z", displayName: "Nissan 350Z", engineName: "VQ35DE V6",
@@ -182,13 +182,13 @@ export const roster: readonly CarProfile[] = [
     id: "nissan-z-performance", displayName: "Nissan Z Performance", engineName: "VR30DDTT V6",
     redlineRpm: 6800, revLimiterRpm: 7150, cylinderCount: 6, soundTimbre: 0.57,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "sport", induction: "turbo", look: { color: "#f0c64c", bodyStyle: "coupe" },
+    tier: "sport", induction: "turbo", boostSound: "oemTwin", look: { color: "#f0c64c", bodyStyle: "coupe" },
   },
   {
     id: "nissan-gt-r-r35", displayName: "Nissan GT-R R35", engineName: "VR38DETT V6",
     redlineRpm: 7000, revLimiterRpm: 7350, cylinderCount: 6, soundTimbre: 0.58,
     drivetrain: "AWD", transmission: { kind: "dct", gearCount: 6, shiftTimeSeconds: 0.1 },
-    tier: "elite", induction: "turbo", look: { color: "#969da9", bodyStyle: "muscle" },
+    tier: "elite", induction: "turbo", boostSound: "oemTwin", look: { color: "#969da9", bodyStyle: "muscle" },
   },
   {
     id: "nissan-silvia-s15", displayName: "Nissan Silvia S15", engineName: "SR20DET I4",
@@ -272,7 +272,7 @@ export const roster: readonly CarProfile[] = [
     id: "acura-nsx-nc1", displayName: "Acura NSX NC1", engineName: "JNC1 Hybrid V6",
     redlineRpm: 7500, revLimiterRpm: 7900, cylinderCount: 6, soundTimbre: 0.66,
     drivetrain: "AWD", transmission: { kind: "dct", gearCount: 9, shiftTimeSeconds: 0.1 },
-    tier: "elite", induction: "turbo", look: { color: "#8b9ee8", bodyStyle: "coupe" },
+    tier: "elite", induction: "turbo", boostSound: "oemTwin", look: { color: "#8b9ee8", bodyStyle: "coupe" },
   },
   {
     // cylinderCount holds the rotor count for rotary engines
@@ -303,31 +303,31 @@ export const roster: readonly CarProfile[] = [
     id: "bmw-m2-g87", displayName: "BMW M2 G87", engineName: "S58 Twin-turbo I6",
     redlineRpm: 7200, revLimiterRpm: 7600, cylinderCount: 6, soundTimbre: 0.62,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "sport", induction: "turbo", look: { color: "#7da4dc", bodyStyle: "muscle" },
+    tier: "sport", induction: "turbo", boostSound: "oemTwin", look: { color: "#7da4dc", bodyStyle: "muscle" },
   },
   {
     id: "bmw-m3-g80-competition", displayName: "BMW M3 G80 Competition", engineName: "S58 Twin-turbo I6",
     redlineRpm: 7200, revLimiterRpm: 7600, cylinderCount: 6, soundTimbre: 0.62,
     drivetrain: "AWD", transmission: { kind: "automatic", gearCount: 8, shiftTimeSeconds: 0.25 },
-    tier: "elite", induction: "turbo", look: { color: "#6ba678", bodyStyle: "hatch" },
+    tier: "elite", induction: "turbo", boostSound: "oemTwin", look: { color: "#6ba678", bodyStyle: "hatch" },
   },
   {
     id: "bmw-m4-f82", displayName: "BMW M4 F82", engineName: "S55 Twin-turbo I6",
     redlineRpm: 7600, revLimiterRpm: 8000, cylinderCount: 6, soundTimbre: 0.67,
     drivetrain: "RWD", transmission: { kind: "dct", gearCount: 7, shiftTimeSeconds: 0.1 },
-    tier: "sport", induction: "turbo", look: { color: "#ebca63", bodyStyle: "coupe" },
+    tier: "sport", induction: "turbo", boostSound: "oemTwin", look: { color: "#ebca63", bodyStyle: "coupe" },
   },
   {
     id: "bmw-m5-f90-competition", displayName: "BMW M5 F90 Competition", engineName: "S63 Twin-turbo V8",
     redlineRpm: 7200, revLimiterRpm: 7600, cylinderCount: 8, soundTimbre: 0.32,
     drivetrain: "AWD", transmission: { kind: "automatic", gearCount: 8, shiftTimeSeconds: 0.25 },
-    tier: "elite", induction: "turbo", look: { color: "#53648e", bodyStyle: "hatch" },
+    tier: "elite", induction: "turbo", boostSound: "oemTwin", look: { color: "#53648e", bodyStyle: "hatch" },
   },
   {
     id: "bmw-335i-e92", displayName: "BMW 335i E92", engineName: "N54 Twin-turbo I6",
     redlineRpm: 7000, revLimiterRpm: 7350, cylinderCount: 6, soundTimbre: 0.58,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "street", induction: "turbo", look: { color: "#a8a9b6", bodyStyle: "coupe" },
+    tier: "street", induction: "turbo", boostSound: "oemTwin", look: { color: "#a8a9b6", bodyStyle: "coupe" },
   },
   {
     id: "audi-rs3", displayName: "Audi RS3", engineName: "2.5 TFSI I5",
@@ -339,7 +339,7 @@ export const roster: readonly CarProfile[] = [
     id: "audi-rs6-avant", displayName: "Audi RS6 Avant", engineName: "4.0 Twin-turbo V8",
     redlineRpm: 6800, revLimiterRpm: 7150, cylinderCount: 8, soundTimbre: 0.28,
     drivetrain: "AWD", transmission: { kind: "automatic", gearCount: 8, shiftTimeSeconds: 0.25 },
-    tier: "elite", induction: "turbo", look: { color: "#949ba6", bodyStyle: "hatch" },
+    tier: "elite", induction: "turbo", boostSound: "oemTwin", look: { color: "#949ba6", bodyStyle: "hatch" },
   },
   {
     id: "mercedes-c63-amg-w204", displayName: "Mercedes C63 AMG W204", engineName: "M156 V8",
@@ -351,13 +351,13 @@ export const roster: readonly CarProfile[] = [
     id: "mercedes-e63-s-w213", displayName: "Mercedes E63 S W213", engineName: "M177 Twin-turbo V8",
     redlineRpm: 7000, revLimiterRpm: 7350, cylinderCount: 8, soundTimbre: 0.28,
     drivetrain: "AWD", transmission: { kind: "automatic", gearCount: 9, shiftTimeSeconds: 0.25 },
-    tier: "elite", induction: "turbo", look: { color: "#777f93", bodyStyle: "hatch" },
+    tier: "elite", induction: "turbo", boostSound: "oemTwin", look: { color: "#777f93", bodyStyle: "hatch" },
   },
   {
     id: "porsche-911-turbo-s-992", displayName: "Porsche 911 Turbo S 992", engineName: "3.8 Twin-turbo Flat-six",
     redlineRpm: 7200, revLimiterRpm: 7600, cylinderCount: 6, soundTimbre: 0.65,
     drivetrain: "AWD", transmission: { kind: "dct", gearCount: 8, shiftTimeSeconds: 0.1 },
-    tier: "kami", induction: "turbo", unlock: "OUTLAW", look: { color: "#a7b4b5", bodyStyle: "coupe" },
+    tier: "kami", induction: "turbo", boostSound: "oemTwin", unlock: "OUTLAW", look: { color: "#a7b4b5", bodyStyle: "coupe" },
   },
   {
     id: "porsche-cayman-gt4", displayName: "Porsche Cayman GT4", engineName: "4.0 Flat-six",
@@ -381,7 +381,7 @@ export const roster: readonly CarProfile[] = [
     id: "ford-mustang-shelby-gt500", displayName: "Ford Mustang Shelby GT500", engineName: "5.2 Predator SC V8",
     redlineRpm: 7500, revLimiterRpm: 7900, cylinderCount: 8, soundTimbre: 0.32,
     drivetrain: "RWD", transmission: { kind: "dct", gearCount: 7, shiftTimeSeconds: 0.1 },
-    tier: "elite", induction: "supercharged", look: { color: "#ea704c", bodyStyle: "muscle" },
+    tier: "elite", induction: "supercharged", boostSound: "twinScrew", look: { color: "#ea704c", bodyStyle: "muscle" },
   },
   {
     id: "ford-focus-rs", displayName: "Ford Focus RS", engineName: "2.3 EcoBoost I4",
@@ -417,7 +417,7 @@ export const roster: readonly CarProfile[] = [
     id: "cadillac-ct5-v-blackwing", displayName: "Cadillac CT5-V Blackwing", engineName: "LT4 SC V8",
     redlineRpm: 6600, revLimiterRpm: 6950, cylinderCount: 8, soundTimbre: 0.23,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "elite", induction: "supercharged", look: { color: "#6e8bad", bodyStyle: "hatch" },
+    tier: "elite", induction: "supercharged", boostSound: "luxury", look: { color: "#6e8bad", bodyStyle: "hatch" },
   },
   {
     id: "dodge-charger-scat-pack", displayName: "Dodge Charger Scat Pack", engineName: "6.4 HEMI V8",
@@ -429,13 +429,13 @@ export const roster: readonly CarProfile[] = [
     id: "dodge-challenger-demon-170", displayName: "Dodge Challenger Demon 170", engineName: "6.2 HEMI SC V8",
     redlineRpm: 6500, revLimiterRpm: 6850, cylinderCount: 8, soundTimbre: 0.26,
     drivetrain: "RWD", transmission: { kind: "automatic", gearCount: 8, shiftTimeSeconds: 0.25 },
-    tier: "kami", induction: "supercharged", unlock: "WANTED", look: { color: "#8b5ba7", bodyStyle: "muscle" },
+    tier: "kami", induction: "supercharged", boostSound: "hellcat", unlock: "WANTED", look: { color: "#8b5ba7", bodyStyle: "muscle" },
   },
   {
     id: "ferrari-f8-tributo", displayName: "Ferrari F8 Tributo", engineName: "3.9 Twin-turbo V8",
     redlineRpm: 8000, revLimiterRpm: 8400, cylinderCount: 8, soundTimbre: 0.81,
     drivetrain: "RWD", transmission: { kind: "dct", gearCount: 7, shiftTimeSeconds: 0.1 },
-    tier: "kami", induction: "turbo", unlock: "OUTLAW", look: { color: "#e15155", bodyStyle: "coupe" },
+    tier: "kami", induction: "turbo", boostSound: "oemTwin", unlock: "OUTLAW", look: { color: "#e15155", bodyStyle: "coupe" },
   },
   {
     // the real SVJ uses a single-clutch automated gearbox; closest fit here is "dct"
@@ -493,7 +493,7 @@ export const roster: readonly CarProfile[] = [
     id: "shelby-cobra-427", displayName: "Shelby Cobra 427", engineName: "427 V8 Supercharged",
     redlineRpm: 6500, revLimiterRpm: 6850, cylinderCount: 8, soundTimbre: 0.14,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 4, shiftTimeSeconds: 0.5 },
-    tier: "kami", induction: "supercharged", unlock: "WANTED", boost: 1.03, look: { color: "#1f45a8", bodyStyle: "muscle" },
+    tier: "kami", induction: "supercharged", boostSound: "roots", unlock: "WANTED", boost: 1.03, look: { color: "#1f45a8", bodyStyle: "muscle" },
   },
   {
     id: "buick-gnx", displayName: "Buick GNX", engineName: "3.8 Big-turbo V6",
@@ -518,6 +518,6 @@ export const roster: readonly CarProfile[] = [
     id: "mustang-cobra-terminator", displayName: "Mustang Cobra Terminator", engineName: "4.6 DOHC V8 Supercharged",
     redlineRpm: 7200, revLimiterRpm: 7600, cylinderCount: 8, soundTimbre: 0.42,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "kami", induction: "supercharged", unlock: "WANTED", boost: 1.03, look: { color: "#16181c", bodyStyle: "muscle" },
+    tier: "kami", induction: "supercharged", boostSound: "roots", unlock: "WANTED", boost: 1.03, look: { color: "#16181c", bodyStyle: "muscle" },
   },
 ];

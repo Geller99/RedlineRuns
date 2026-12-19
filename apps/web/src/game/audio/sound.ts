@@ -93,13 +93,14 @@ const createVoice = (
   noiseMix.gain.value = 0.4;
   panner.pan.value = pan;
 
-  // Supercharger whine: a buzzy saw narrowed to a singing band, after the engine's lowpass so it cuts through.
+  // Supercharger whine: a tone narrowed to a singing band, after the engine's lowpass so it comes through.
+  // Its wave and band width are the car's (breathe): round and wide for a smooth hum, never a harsh buzz.
   const whine = ctx.createOscillator();
   const whineBand = ctx.createBiquadFilter();
   const whineGain = ctx.createGain();
-  whine.type = "sawtooth";
+  whine.type = "triangle";
   whineBand.type = "bandpass";
-  whineBand.Q.value = 6;
+  whineBand.Q.value = 1.5;
   whineGain.gain.value = 0;
   whine.connect(whineBand).connect(whineGain).connect(vol);
   whine.frequency.value = 1000;
@@ -222,27 +223,49 @@ const shapeVoice = (ctx: AudioContext, voice: EngineVoice, car: CarProfile): voi
 
 // How each boost sound behaves. spool: the whistle's pitch at no boost and how far it climbs, and its loudness.
 // build/from: how fast boost comes in and from how far up the revs. flutter: the blow-off on a shift (the chop rate
-// at the start and end, how long it lasts, where its hiss sits, how loud). whine: a belt-driven blower's pitch
-// per rpm, where it sings, and how hard its loudness climbs with the revs (the power).
+// at the start and end, how long it lasts, where its hiss sits, how loud). whine: a blower's pitch per rpm, its wave
+// (triangle and sine are round, sawtooth has an edge), where it sings and how wide (q: lower is smoother),
+// how loud, and how hard it climbs with the revs (the power).
 type BoostVoice = {
   readonly spool: { readonly base: number; readonly climb: number; readonly gain: number };
   readonly build: number;
   readonly from: number;
   readonly flutter: { readonly start: number; readonly end: number; readonly lengthS: number; readonly band: number; readonly gain: number } | null;
-  readonly whine: { readonly perRpm: number; readonly band: number; readonly gain: number; readonly power: number } | null;
+  readonly whine: {
+    readonly perRpm: number; readonly wave: OscillatorType; readonly band: number; readonly q: number; readonly gain: number; readonly power: number;
+  } | null;
 };
 
+const NO_SPOOL = { base: 0, climb: 0, gain: 0 };
+
 const BOOST_VOICES: Record<BoostSound, BoostVoice> = {
+  // ── Turbos (these were right: the variants only shift pitch and weight) ──
   // a big single: loud high whistle, long "stu-tu-tu" that slows as it empties
   garrett: { spool: { base: 1600, climb: 5200, gain: 0.16 }, build: 2.2, from: 0.35, flutter: { start: 18, end: 11, lengthS: 0.5, band: 1500, gain: 0.32 }, whine: null },
   // twin-scroll: on boost sooner, a lower whistle, a short crisp flutter
   twinScroll: { spool: { base: 1400, climb: 4200, gain: 0.11 }, build: 3.4, from: 0.28, flutter: { start: 28, end: 20, lengthS: 0.25, band: 2200, gain: 0.26 }, whine: null },
-  // procharger: belt-driven, so no lag; the whine screams with the revs; the bypass valve goes "pssh" on a shift
-  procharger: { spool: { base: 0, climb: 0, gain: 0 }, build: 8, from: 0.2, flutter: { start: 140, end: 140, lengthS: 0.35, band: 2800, gain: 0.3 }, whine: { perRpm: 0.9, band: 4200, gain: 0.7, power: 3 } },
+  // a factory twin-turbo: a softer, lower whistle and a quick muted flutter (the valve recirculates)
+  oemTwin: { spool: { base: 1200, climb: 3300, gain: 0.08 }, build: 3.8, from: 0.25, flutter: { start: 24, end: 16, lengthS: 0.22, band: 1300, gain: 0.16 }, whine: null },
   // diesel: a deep whoosh as it spools, a low puff on a shift
   diesel: { spool: { base: 500, climb: 1400, gain: 0.2 }, build: 1.4, from: 0.2, flutter: { start: 7, end: 5, lengthS: 0.3, band: 450, gain: 0.3 }, whine: null },
-  // roots: the blower's whine riding the revs, no blow-off (the sound that was here before)
-  roots: { spool: { base: 0, climb: 0, gain: 0 }, build: 8, from: 0, flutter: null, whine: { perRpm: 0.52, band: 3000, gain: 0.55, power: 2 } },
+  // ── Superchargers: belt-driven, so no lag, and all of them round (no harsh buzz) ──
+  // the big aggressive one (Hellcat, Demon): the loudest, with a little edge, but a wide soft band
+  hellcat: { spool: NO_SPOOL, build: 8, from: 0, flutter: null, whine: { perRpm: 0.55, wave: "sawtooth", band: 2600, q: 2.2, gain: 0.38, power: 2 } },
+  // Whipple / Eaton TVS (GT500, ZL1): a clear singing whine, smooth
+  twinScrew: { spool: NO_SPOOL, build: 8, from: 0, flutter: null, whine: { perRpm: 0.62, wave: "triangle", band: 2300, q: 1.6, gain: 0.32, power: 2 } },
+  // a classic roots blower (Cobra, Terminator): a low round hum
+  roots: { spool: NO_SPOOL, build: 8, from: 0, flutter: null, whine: { perRpm: 0.4, wave: "triangle", band: 1500, q: 1.2, gain: 0.28, power: 2 } },
+  // factory luxury blowers (Audi 3.0T, Range Rover 5.0, CT5-V): a muted hum you feel more than hear
+  luxury: { spool: NO_SPOOL, build: 8, from: 0, flutter: null, whine: { perRpm: 0.48, wave: "sine", band: 1800, q: 1, gain: 0.16, power: 2 } },
+  // procharger: centrifugal, so the whine climbs hard with the revs; the bypass valve goes "pssh" on a shift
+  procharger: { spool: NO_SPOOL, build: 8, from: 0.2, flutter: { start: 140, end: 140, lengthS: 0.35, band: 2800, gain: 0.26 }, whine: { perRpm: 0.9, wave: "triangle", band: 3200, q: 1.5, gain: 0.42, power: 3 } },
+};
+
+// Each car's own slight pitch: 0.9 … 1.1 from its id, so two cars with the same kind of boost still differ.
+const pitchOf = (car: CarProfile): number => {
+  let h = 0;
+  for (const ch of car.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return 0.9 + ((h % 1000) / 1000) * 0.2;
 };
 
 // Forced induction, every frame. A blower's whine rides the revs, louder as they climb (it's belt-driven, so
@@ -257,27 +280,30 @@ const breathe = (
   const revs = Math.min(1, rpm / car.redlineRpm);
   const kind = boostSoundOf(car);
   const sound = kind ? BOOST_VOICES[kind] : null;
+  const pitch = pitchOf(car);
 
   // Blower whine (roots, procharger)
   const whine = sound?.whine ?? null;
-  voice.whine.frequency.setTargetAtTime(Math.max(200, rpm * (whine?.perRpm ?? 0.52)), now, 0.02);
-  voice.whineBand.frequency.setTargetAtTime(whine?.band ?? 3000, now, 0.05);
-  voice.whineGain.gain.setTargetAtTime(whine && pulling ? 0.12 + whine.gain * Math.pow(revs, whine.power) : whine ? 0.05 : 0, now, 0.03);
+  if (whine && voice.whine.type !== whine.wave) voice.whine.type = whine.wave; // only when the car changes
+  voice.whine.frequency.setTargetAtTime(Math.max(200, rpm * (whine?.perRpm ?? 0.5) * pitch), now, 0.02);
+  voice.whineBand.frequency.setTargetAtTime((whine?.band ?? 2000) * pitch, now, 0.05);
+  voice.whineBand.Q.setTargetAtTime(whine?.q ?? 1.5, now, 0.05);
+  voice.whineGain.gain.setTargetAtTime(whine && pulling ? 0.06 + whine.gain * Math.pow(revs, whine.power) : whine ? 0.03 : 0, now, 0.03);
 
   // Boost: follows the revs from `from` up, with lag (`build`), and only on throttle.
   const target = sound && pulling ? Math.min(1, Math.max(0, (revs - sound.from) / (1 - sound.from - 0.1))) : 0;
   voice.boost += (target - voice.boost) * Math.min(1, dt * (target > voice.boost ? (sound?.build ?? 2.2) : 6));
   const spool = sound?.spool;
-  voice.spool.frequency.setTargetAtTime((spool?.base ?? 1600) + voice.boost * (spool?.climb ?? 0), now, 0.03);
+  voice.spool.frequency.setTargetAtTime(((spool?.base ?? 1600) + voice.boost * (spool?.climb ?? 0)) * pitch, now, 0.03);
   voice.spoolGain.gain.setTargetAtTime(spool ? spool.gain * voice.boost * voice.boost : 0, now, 0.04);
 
   // The shift starts: the blow-off lets go. Stronger with more boost; the rival's is quieter at a distance.
   const flutter = sound?.flutter ?? null;
   if (flutter && shifting && !voice.wasShifting && voice.boost > 0.25) {
     const peak = (0.18 + flutter.gain * voice.boost) * proximity;
-    voice.flutterBand.frequency.setValueAtTime(flutter.band, now);
-    voice.flutterLfo.frequency.setValueAtTime(flutter.start + voice.boost * 8, now);
-    voice.flutterLfo.frequency.linearRampToValueAtTime(flutter.end, now + flutter.lengthS * 0.9); // the flutter slows as it empties
+    voice.flutterBand.frequency.setValueAtTime(flutter.band * pitch, now);
+    voice.flutterLfo.frequency.setValueAtTime((flutter.start + voice.boost * 8) * pitch, now); // a slightly different chatter per car
+    voice.flutterLfo.frequency.linearRampToValueAtTime(flutter.end * pitch, now + flutter.lengthS * 0.9); // the flutter slows as it empties
     voice.flutterEnv.gain.cancelScheduledValues(now);
     voice.flutterEnv.gain.setValueAtTime(peak, now);
     voice.flutterEnv.gain.exponentialRampToValueAtTime(0.0001, now + flutter.lengthS);

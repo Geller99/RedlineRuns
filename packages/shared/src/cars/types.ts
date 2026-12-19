@@ -15,10 +15,15 @@ export type Transmission = {
 };
 
 // What the boost sounds like. Leave it off and the induction picks: turbo → twinScroll, supercharged → roots.
-// garrett: a big single, loud whistle and a long "stu-tu-tu" flutter · twinScroll: quick spool, short crisp flutter
-// procharger: a belt-driven centrifugal whine that screams with the revs, and a "pssh" blow-off on each shift
-// diesel: a deep whoosh as it spools and a low puff on each shift · roots: the blower's belt whine, no blow-off
-export type BoostSound = "garrett" | "twinScroll" | "procharger" | "diesel" | "roots";
+// Turbos: garrett (a big single: loud whistle, long "stu-tu-tu"), twinScroll (quick spool, short crisp flutter),
+// oemTwin (a factory twin-turbo: softer whistle, a quick muted flutter), diesel (deep whoosh, a low puff per shift).
+// Superchargers, all smooth (no harsh buzz): hellcat (the big aggressive whine), twinScrew (Whipple / Eaton TVS:
+// a clear singing whine), roots (a classic blower: a low round hum), luxury (Audi 3.0T, Range Rover 5.0, CT5-V:
+// a muted hum you feel more than hear), procharger (belt-driven centrifugal: climbs hard, "pssh" on each shift).
+// Every car also gets its own slight pitch, so no two cars of a kind sound the same.
+export type BoostSound =
+  | "garrett" | "twinScroll" | "oemTwin" | "diesel"
+  | "hellcat" | "twinScrew" | "roots" | "luxury" | "procharger";
 
 export type CarProfile = {
   readonly id: string;
