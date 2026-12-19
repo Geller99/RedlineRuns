@@ -12,6 +12,7 @@ import {
   type FeedDriver,
   type StripRace,
 } from "@redline/shared";
+import { memo } from "../cache";
 
 // What the FEED tab reads: who's online, how many races just ran, and ON THE STRIP (races, today's records,
 // drivers who went broke). FOR YOU isn't here: it's live on the hub socket.
@@ -58,25 +59,24 @@ type RaceRow = {
 
 const driver = (id: string | null, name: string | null, crew: string | null): FeedDriver => ({ id: name ? id : null, name: name ?? GONE, crew });
 
-// The newest races somebody won, each with the quickest time set earlier today at its distance,
-// so the rules can tell which ones set a record.
-const loadStripRaces = async (db: D1Database, dayStart: number): Promise<StripRace[]> => {
+// The newest races somebody won, each with the quickest time set earlier today at its distance
+// (best_before, saved with the race), so the rules can tell which ones set a record.
+// The 10 newest races are picked first on the races_ended index, then joined: about 40 rows a load.
+const loadStripRaces = async (db: D1Database): Promise<StripRace[]> => {
   const { results } = await db
     .prepare(
       `SELECT r.id, r.ended_at, r.finish_m,
          w.user_id AS w_id, wu.name AS w_name, wu.crew AS w_crew, w.time_s AS w_time,
-         l.user_id AS l_id, lu.name AS l_name, lu.crew AS l_crew, l.time_s AS l_time,
-         (SELECT MIN(e2.time_s) FROM race_entries e2 JOIN races r2 ON r2.id = e2.race_id
-            WHERE r2.ended_at >= ?1 AND r2.ended_at < r.ended_at AND ABS(r2.finish_m - r.finish_m) < 0.01) AS best_before
-       FROM races r
+         l.user_id AS l_id, lu.name AS l_name, lu.crew AS l_crew, l.time_s AS l_time, r.best_before
+       FROM (SELECT id, ended_at, finish_m, winner_seat, best_before FROM races
+             WHERE winner_seat IS NOT NULL ORDER BY ended_at DESC LIMIT ?1) r
        JOIN race_entries w ON w.race_id = r.id AND w.seat = r.winner_seat
        JOIN race_entries l ON l.race_id = r.id AND l.seat <> r.winner_seat
        LEFT JOIN users wu ON wu.id = w.user_id
        LEFT JOIN users lu ON lu.id = l.user_id
-       WHERE r.winner_seat IS NOT NULL
-       ORDER BY r.ended_at DESC LIMIT ?2`,
+       ORDER BY r.ended_at DESC`,
     )
-    .bind(dayStart, STRIP_LIMIT)
+    .bind(STRIP_LIMIT)
     .all<RaceRow>();
   return results.map((r) => ({
     id: r.id,
@@ -106,7 +106,7 @@ const loadBroke = async (db: D1Database): Promise<BrokeEvent[]> => {
         .prepare(
           `SELECT e.won FROM race_entries e JOIN races r ON r.id = e.race_id
            WHERE e.user_id = ?1 AND r.winner_seat IS NOT NULL AND r.ended_at <= ?2
-           ORDER BY r.ended_at DESC LIMIT ?3`,
+           ORDER BY e.rowid DESC LIMIT ?3`, // newest first by save order: stops after a few rows (see loadRankRaces)
         )
         .bind(row.user_id, row.created_at, BROKE_LOOKBACK)
         .all<{ won: number }>();
@@ -121,9 +121,13 @@ const loadBroke = async (db: D1Database): Promise<BrokeEvent[]> => {
   );
 };
 
-// The whole FEED tab (minus FOR YOU), in one go.
-export const loadFeed = async (db: D1Database, now: number): Promise<Feed> => {
-  const dayStart = utcDayStart(now);
-  const [online, racesNow, races, broke] = await Promise.all([countOnline(db, now), countRacesNow(db, now), loadStripRaces(db, dayStart), loadBroke(db)]);
-  return { online, racesNow, strip: mergeStrip(races.map((r) => raceEvent(r, dayStart)), broke) };
-};
+// The whole FEED tab (minus FOR YOU), in one go. It's the same for everyone, so one load is shared by every
+// viewer for 10 s (the tab refreshes every 20 s anyway).
+const feedCache = memo<Feed>(10_000);
+
+export const loadFeed = (db: D1Database, now: number): Promise<Feed> =>
+  feedCache("feed", now, async () => {
+    const dayStart = utcDayStart(now);
+    const [online, racesNow, races, broke] = await Promise.all([countOnline(db, now), countRacesNow(db, now), loadStripRaces(db), loadBroke(db)]);
+    return { online, racesNow, strip: mergeStrip(races.map((r) => raceEvent(r, dayStart)), broke) };
+  });

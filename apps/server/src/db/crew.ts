@@ -28,14 +28,10 @@ export const ensureCrew = async (db: D1Database, now: number): Promise<void> => 
 
 export type CrewWallet = { readonly driver: CrewDriver; readonly credits: number };
 
-// Every crew driver in the database with their CR balance.
+// Every crew driver in the database with their CR balance (the running total on their user row: one row each).
 export const loadCrewWallets = async (db: D1Database): Promise<CrewWallet[]> => {
   const { results } = await db
-    .prepare(
-      `SELECT u.id, COALESCE(SUM(l.amount), 0) AS credits FROM users u
-       LEFT JOIN ledger l ON l.user_id = u.id AND l.currency = 'CR'
-       WHERE u.crew IS NOT NULL GROUP BY u.id`,
-    )
+    .prepare("SELECT id, cr_balance AS credits FROM users WHERE crew IS NOT NULL")
     .all<{ id: string; credits: number }>();
   return results.flatMap((r) => {
     const driver = crewById(r.id);
@@ -44,6 +40,7 @@ export const loadCrewWallets = async (db: D1Database): Promise<CrewWallet[]> => 
 };
 
 // Broke crew drivers (can't afford the cheapest open race) get +100 CR, once per UTC day.
+// Reads the balance column, so only broke drivers get the "refilled today?" check.
 // The refill row is what "X just went broke" on the strip reads, so it's the same reason as a person's.
 export const topUpCrew = async (db: D1Database, now: number): Promise<void> => {
   await db
@@ -51,7 +48,7 @@ export const topUpCrew = async (db: D1Database, now: number): Promise<void> => {
       `INSERT INTO ledger (user_id, currency, amount, reason, ref, created_at)
        SELECT u.id, 'CR', ?1, 'refill', 'crew', ?2 FROM users u
        WHERE u.crew IS NOT NULL
-         AND (SELECT COALESCE(SUM(amount), 0) FROM ledger WHERE user_id = u.id AND currency = 'CR') < ?3
+         AND u.cr_balance < ?3
          AND NOT EXISTS (SELECT 1 FROM ledger WHERE user_id = u.id AND reason = 'refill' AND created_at >= ?4)`,
     )
     .bind(CREW_TOPUP, now, CREW_BROKE_BELOW, utcDayStart(now))
