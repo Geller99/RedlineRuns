@@ -1,4 +1,5 @@
-export type { BodyStyle, CarProfile, Drivetrain, Tier, Transmission, TransmissionKind } from "./cars/types";
+export type { BodyStyle, BoostSound, CarProfile, Drivetrain, Tier, Transmission, TransmissionKind } from "./cars/types";
+export { boostSoundOf } from "./cars/boostSound";
 export { CAR_HP, carHp } from "./cars/specs";
 export { roster } from "./cars/roster";
 export { canDrive, canDriveId, higherRank, unlockRankOf } from "./cars/unlocks";
