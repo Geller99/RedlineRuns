@@ -155,7 +155,8 @@ export const useLiveRoom = create<LiveRoomState>()((set, get) => {
         const rival = room?.players.find((_, i) => i !== room.you)?.name ?? "Rival";
         const resultStake = room?.settings.stake ?? 0;
         const seat = room?.you ?? 0;
-        useLiveRace.getState().clear(); // the server applied this race's wear: the room's condition has it now
+        // No clear here: the garage keeps this race's wear line and engine temp up, like an offline result.
+        // The condition tiles already show the server's numbers; the next race on the line or leaving the room clears it.
         set({ result: msg.result, resultSeat: seat, rivalName: rival, resultStake, resultBest: bestAfter(msg.result.timesS[seat]), matchView: false, wallet: msg.result.credits });
         return;
       }

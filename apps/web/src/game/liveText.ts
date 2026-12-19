@@ -106,7 +106,7 @@ export const CLOSED_ENTRY: Record<Exclude<CloseReason, "host_left">, FeedEntry> 
 export const LOST_ENTRY: FeedEntry = { title: "Lost connection to the room", detail: "Back to the live panel", tone: "bad" };
 
 // "Kohl wants a rematch": banner and trackside line when the other driver offers one.
-export const rematchEntry = (name: string): FeedEntry => ({ title: `${name} wants a rematch`, detail: "Accept or decline on the result card", tone: "good" });
+export const rematchEntry = (name: string): FeedEntry => ({ title: `${name} wants a rematch`, detail: "Accept or decline on BACK TO MATCH", tone: "good" });
 
 // "PIT LANE · 1,190 CR" and friends: credits with a thousands comma.
 export const credits = (n: number): string => `${n.toLocaleString("en-US")} CR`;
