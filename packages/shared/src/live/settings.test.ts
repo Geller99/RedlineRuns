@@ -14,7 +14,9 @@ describe("parseCreateRoom", () => {
     expect(parseCreateRoom({ ...good, carId: "batmobile" })).toBeNull();
     expect(parseCreateRoom({ ...good, difficulty: "easy" })).toBeNull();
     expect(parseCreateRoom({ ...good, finishM: 1000 })).toBeNull();
-    expect(parseCreateRoom({ ...good, stake: 99 })).toBeNull();
+    expect(parseCreateRoom({ ...good, stake: 99 })).toBeNull(); // not a step of 25
+    expect(parseCreateRoom({ ...good, stake: 0 })).toBeNull();
+    expect(parseCreateRoom({ ...good, stake: 375 })?.stake).toBe(375); // any step of 25: the slider
     expect(parseCreateRoom({ ...good, stake: "100" })).toBeNull();
   });
 });

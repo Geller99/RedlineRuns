@@ -1,4 +1,4 @@
-import { isRaceOver, roster, type CarProfile, type RaceRun } from "@redline/shared";
+import { boostSoundOf, isRaceOver, roster, type BoostSound, type CarProfile, type RaceRun } from "@redline/shared";
 import { displayRpm } from "../rpm";
 
 // One engine's synth: a shaped tone, a low rumble and pulsed noise, all run through soft distortion.
@@ -14,10 +14,12 @@ type EngineVoice = {
   readonly vol: GainNode;
   // Forced induction, silent on naturally aspirated cars:
   readonly whine: OscillatorNode; // supercharged: the blower's whine, pitched with the crank
+  readonly whineBand: BiquadFilterNode; // where the whine sings: lower for a roots blower, higher for a procharger
   readonly whineGain: GainNode;
   readonly spool: OscillatorNode; // turbo: the whistle as boost builds
   readonly spoolGain: GainNode;
   readonly flutterLfo: OscillatorNode; // turbo: the blow-off flutter on a shift ("stu-tu-tu")
+  readonly flutterBand: BiquadFilterNode; // the flutter's hiss: bright for twin-scroll, low for a diesel puff
   readonly flutterEnv: GainNode;
   carId: string | null; // which car this voice is shaped for
   boost: number; // 0 … 1: how much boost the turbo has built (it lags the revs, and dumps on a shift)
@@ -147,7 +149,7 @@ const createVoice = (
   flutterSrc.start(0, noiseOffsetS + 0.71);
   flutterLfo.start();
   return {
-    osc, low, lowGain, pulseOsc, noiseBand, noiseMix, filter, vol, whine, whineGain, spool, spoolGain, flutterLfo, flutterEnv,
+    osc, low, lowGain, pulseOsc, noiseBand, noiseMix, filter, vol, whine, whineBand, whineGain, spool, spoolGain, flutterLfo, flutterBand, flutterEnv,
     carId: null, boost: 0, wasShifting: false, lastClockS: 0,
   };
 };
@@ -218,9 +220,34 @@ const shapeVoice = (ctx: AudioContext, voice: EngineVoice, car: CarProfile): voi
   voice.noiseMix.gain.value = 0.48 + (1 - timbre) * 0.24;
 };
 
-// Forced induction, every frame. Supercharged: the whine rides the revs, louder as they climb (it's belt-driven,
-// so there's no lag). Turbo: boost builds behind the revs, the whistle climbs with it, and on each shift the
-// boost dumps through the blow-off valve as a flutter.
+// How each boost sound behaves. spool: the whistle's pitch at no boost and how far it climbs, and its loudness.
+// build/from: how fast boost comes in and from how far up the revs. flutter: the blow-off on a shift (the chop rate
+// at the start and end, how long it lasts, where its hiss sits, how loud). whine: a belt-driven blower's pitch
+// per rpm, where it sings, and how hard its loudness climbs with the revs (the power).
+type BoostVoice = {
+  readonly spool: { readonly base: number; readonly climb: number; readonly gain: number };
+  readonly build: number;
+  readonly from: number;
+  readonly flutter: { readonly start: number; readonly end: number; readonly lengthS: number; readonly band: number; readonly gain: number } | null;
+  readonly whine: { readonly perRpm: number; readonly band: number; readonly gain: number; readonly power: number } | null;
+};
+
+const BOOST_VOICES: Record<BoostSound, BoostVoice> = {
+  // a big single: loud high whistle, long "stu-tu-tu" that slows as it empties
+  garrett: { spool: { base: 1600, climb: 5200, gain: 0.16 }, build: 2.2, from: 0.35, flutter: { start: 18, end: 11, lengthS: 0.5, band: 1500, gain: 0.32 }, whine: null },
+  // twin-scroll: on boost sooner, a lower whistle, a short crisp flutter
+  twinScroll: { spool: { base: 1400, climb: 4200, gain: 0.11 }, build: 3.4, from: 0.28, flutter: { start: 28, end: 20, lengthS: 0.25, band: 2200, gain: 0.26 }, whine: null },
+  // procharger: belt-driven, so no lag; the whine screams with the revs; the bypass valve goes "pssh" on a shift
+  procharger: { spool: { base: 0, climb: 0, gain: 0 }, build: 8, from: 0.2, flutter: { start: 140, end: 140, lengthS: 0.35, band: 2800, gain: 0.3 }, whine: { perRpm: 0.9, band: 4200, gain: 0.7, power: 3 } },
+  // diesel: a deep whoosh as it spools, a low puff on a shift
+  diesel: { spool: { base: 500, climb: 1400, gain: 0.2 }, build: 1.4, from: 0.2, flutter: { start: 7, end: 5, lengthS: 0.3, band: 450, gain: 0.3 }, whine: null },
+  // roots: the blower's whine riding the revs, no blow-off (the sound that was here before)
+  roots: { spool: { base: 0, climb: 0, gain: 0 }, build: 8, from: 0, flutter: null, whine: { perRpm: 0.52, band: 3000, gain: 0.55, power: 2 } },
+};
+
+// Forced induction, every frame. A blower's whine rides the revs, louder as they climb (it's belt-driven, so
+// there's no lag). A turbo's boost builds behind the revs, the whistle climbs with it, and on each shift the
+// boost dumps through the blow-off valve. What each of those sounds like comes from the car's boost sound.
 const breathe = (
   ctx: AudioContext, voice: EngineVoice, car: CarProfile, rpm: number, pulling: boolean, shifting: boolean, proximity: number, clockS: number,
 ): void => {
@@ -228,27 +255,32 @@ const breathe = (
   const dt = Math.min(0.1, Math.max(0, clockS - voice.lastClockS));
   voice.lastClockS = clockS;
   const revs = Math.min(1, rpm / car.redlineRpm);
+  const kind = boostSoundOf(car);
+  const sound = kind ? BOOST_VOICES[kind] : null;
 
-  // Supercharger
-  const sc = car.induction === "supercharged";
-  voice.whine.frequency.setTargetAtTime(Math.max(200, rpm * 0.52), now, 0.02);
-  voice.whineGain.gain.setTargetAtTime(sc && pulling ? 0.12 + 0.55 * revs * revs : sc ? 0.05 : 0, now, 0.03);
+  // Blower whine (roots, procharger)
+  const whine = sound?.whine ?? null;
+  voice.whine.frequency.setTargetAtTime(Math.max(200, rpm * (whine?.perRpm ?? 0.52)), now, 0.02);
+  voice.whineBand.frequency.setTargetAtTime(whine?.band ?? 3000, now, 0.05);
+  voice.whineGain.gain.setTargetAtTime(whine && pulling ? 0.12 + whine.gain * Math.pow(revs, whine.power) : whine ? 0.05 : 0, now, 0.03);
 
-  // Turbo: boost follows the revs from about a third of redline, with lag, and only on throttle.
-  const turbo = car.induction === "turbo";
-  const target = turbo && pulling ? Math.min(1, Math.max(0, (revs - 0.35) / 0.55)) : 0;
-  voice.boost += (target - voice.boost) * Math.min(1, dt * (target > voice.boost ? 2.2 : 6));
-  voice.spool.frequency.setTargetAtTime(1600 + voice.boost * 5200, now, 0.03);
-  voice.spoolGain.gain.setTargetAtTime(turbo ? 0.16 * voice.boost * voice.boost : 0, now, 0.04);
+  // Boost: follows the revs from `from` up, with lag (`build`), and only on throttle.
+  const target = sound && pulling ? Math.min(1, Math.max(0, (revs - sound.from) / (1 - sound.from - 0.1))) : 0;
+  voice.boost += (target - voice.boost) * Math.min(1, dt * (target > voice.boost ? (sound?.build ?? 2.2) : 6));
+  const spool = sound?.spool;
+  voice.spool.frequency.setTargetAtTime((spool?.base ?? 1600) + voice.boost * (spool?.climb ?? 0), now, 0.03);
+  voice.spoolGain.gain.setTargetAtTime(spool ? spool.gain * voice.boost * voice.boost : 0, now, 0.04);
 
-  // The shift starts: the blow-off valve lets go. Stronger with more boost; the rival's is quieter at a distance.
-  if (turbo && shifting && !voice.wasShifting && voice.boost > 0.25) {
-    const peak = (0.18 + 0.32 * voice.boost) * proximity;
-    voice.flutterLfo.frequency.setValueAtTime(18 + voice.boost * 8, now);
-    voice.flutterLfo.frequency.linearRampToValueAtTime(11, now + 0.45); // the flutter slows as it empties
+  // The shift starts: the blow-off lets go. Stronger with more boost; the rival's is quieter at a distance.
+  const flutter = sound?.flutter ?? null;
+  if (flutter && shifting && !voice.wasShifting && voice.boost > 0.25) {
+    const peak = (0.18 + flutter.gain * voice.boost) * proximity;
+    voice.flutterBand.frequency.setValueAtTime(flutter.band, now);
+    voice.flutterLfo.frequency.setValueAtTime(flutter.start + voice.boost * 8, now);
+    voice.flutterLfo.frequency.linearRampToValueAtTime(flutter.end, now + flutter.lengthS * 0.9); // the flutter slows as it empties
     voice.flutterEnv.gain.cancelScheduledValues(now);
     voice.flutterEnv.gain.setValueAtTime(peak, now);
-    voice.flutterEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+    voice.flutterEnv.gain.exponentialRampToValueAtTime(0.0001, now + flutter.lengthS);
     voice.boost *= 0.25; // the boost is gone: it has to build again in the next gear
   }
   voice.wasShifting = shifting;

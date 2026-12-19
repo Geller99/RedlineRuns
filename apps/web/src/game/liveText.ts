@@ -19,6 +19,9 @@ export const termsLine = (s: RoomSettings): string =>
 // OPEN MATCH on the RACE tab: "¼ mile · Sport cars · pot 95" (open races are always ¼ mile)
 export const openRulesLine = (tier: Tier, stake: OpenStake): string => `¼ mile · ${TIER_NAMES[tier]} cars · pot ${potFor(stake)}`;
 
+// RANKED's entry step: "¼ mile · Sport cars · a crew driver if nobody's on"
+export const rankedLine = (tier: Tier): string => `¼ mile · ${TIER_NAMES[tier]} cars · a crew driver if nobody's on`;
+
 // The search box's head: "OPEN MATCH · SPORT · 50 CR"
 export const openSearchHead = (tier: Tier, stake: OpenStake): string => `OPEN MATCH · ${TIER_NAMES[tier].toUpperCase()} · ${stake} CR`;
 

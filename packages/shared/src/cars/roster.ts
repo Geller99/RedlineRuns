@@ -24,7 +24,7 @@ export const roster: readonly CarProfile[] = [
     id: "supra-mk4", displayName: "Supra MK4", engineName: "2JZ-GTE I6",
     redlineRpm: 7600, revLimiterRpm: 8000, cylinderCount: 6, soundTimbre: 0.68,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "sport", induction: "turbo", look: { color: "#f6a34b", bodyStyle: "coupe" },
+    tier: "sport", induction: "turbo", boostSound: "garrett", look: { color: "#f6a34b", bodyStyle: "coupe" },
   },
   {
     // cylinderCount holds the rotor count for rotary engines
@@ -50,7 +50,7 @@ export const roster: readonly CarProfile[] = [
     id: "skyline-gt-r", displayName: "Skyline GT-R", engineName: "RB26 I6",
     redlineRpm: 8000, revLimiterRpm: 8400, cylinderCount: 6, soundTimbre: 0.76,
     drivetrain: "AWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "sport", induction: "turbo", look: { color: "#5c89ce", bodyStyle: "muscle" },
+    tier: "sport", induction: "turbo", boostSound: "garrett", look: { color: "#5c89ce", bodyStyle: "muscle" },
   },
   {
     id: "civic-type-r", displayName: "Civic Type R", engineName: "K20 Turbo I4",
@@ -62,7 +62,7 @@ export const roster: readonly CarProfile[] = [
     id: "lancer-evo", displayName: "Lancer Evo", engineName: "4G63 Turbo I4",
     redlineRpm: 7600, revLimiterRpm: 8000, cylinderCount: 4, soundTimbre: 0.49,
     drivetrain: "AWD", transmission: { kind: "manual", gearCount: 5, shiftTimeSeconds: 0.5 },
-    tier: "street", induction: "turbo", look: { color: "#f0bb4e", bodyStyle: "hatch" },
+    tier: "street", induction: "turbo", boostSound: "garrett", look: { color: "#f0bb4e", bodyStyle: "hatch" },
   },
   {
     id: "impreza-sti", displayName: "Impreza STI", engineName: "EJ25 Boxer",
@@ -194,13 +194,13 @@ export const roster: readonly CarProfile[] = [
     id: "nissan-silvia-s15", displayName: "Nissan Silvia S15", engineName: "SR20DET I4",
     redlineRpm: 7200, revLimiterRpm: 7600, cylinderCount: 4, soundTimbre: 0.61,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "street", induction: "turbo", look: { color: "#d1b9e7", bodyStyle: "coupe" },
+    tier: "street", induction: "turbo", boostSound: "garrett", look: { color: "#d1b9e7", bodyStyle: "coupe" },
   },
   {
     id: "nissan-skyline-r32-gt-r", displayName: "Nissan Skyline R32 GT-R", engineName: "RB26DETT I6",
     redlineRpm: 8000, revLimiterRpm: 8400, cylinderCount: 6, soundTimbre: 0.76,
     drivetrain: "AWD", transmission: { kind: "manual", gearCount: 5, shiftTimeSeconds: 0.5 },
-    tier: "sport", induction: "turbo", look: { color: "#575c71", bodyStyle: "muscle" },
+    tier: "sport", induction: "turbo", boostSound: "garrett", look: { color: "#575c71", bodyStyle: "muscle" },
   },
   {
     id: "toyota-gr-supra", displayName: "Toyota GR Supra", engineName: "B58 Turbo I6",
@@ -212,13 +212,13 @@ export const roster: readonly CarProfile[] = [
     id: "toyota-chaser-jzx100", displayName: "Toyota Chaser JZX100", engineName: "1JZ-GTE I6",
     redlineRpm: 7000, revLimiterRpm: 7350, cylinderCount: 6, soundTimbre: 0.69,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 5, shiftTimeSeconds: 0.5 },
-    tier: "street", induction: "turbo", look: { color: "#bdc4cc", bodyStyle: "hatch" },
+    tier: "street", induction: "turbo", boostSound: "garrett", look: { color: "#bdc4cc", bodyStyle: "hatch" },
   },
   {
     id: "toyota-mr2-turbo", displayName: "Toyota MR2 Turbo", engineName: "3S-GTE I4",
     redlineRpm: 7000, revLimiterRpm: 7350, cylinderCount: 4, soundTimbre: 0.6,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 5, shiftTimeSeconds: 0.5 },
-    tier: "street", induction: "turbo", look: { color: "#df6468", bodyStyle: "coupe" },
+    tier: "street", induction: "turbo", boostSound: "garrett", look: { color: "#df6468", bodyStyle: "coupe" },
   },
   {
     id: "toyota-gr86", displayName: "Toyota GR86", engineName: "FA24 Flat-four",
@@ -475,19 +475,19 @@ export const roster: readonly CarProfile[] = [
     id: "ford-gt40", displayName: "Ford GT40", engineName: "427 FE V8 Twin-turbo",
     redlineRpm: 6800, revLimiterRpm: 7150, cylinderCount: 8, soundTimbre: 0.2,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 5, shiftTimeSeconds: 0.5 },
-    tier: "kami", induction: "turbo", unlock: "WANTED", boost: 1.03, look: { color: "#8fc6e8", bodyStyle: "coupe" },
+    tier: "kami", induction: "turbo", boostSound: "garrett", unlock: "WANTED", boost: 1.03, look: { color: "#8fc6e8", bodyStyle: "coupe" },
   },
   {
     id: "ferrari-f40", displayName: "Ferrari F40", engineName: "2.9 Twin-turbo V8",
     redlineRpm: 7750, revLimiterRpm: 8150, cylinderCount: 8, soundTimbre: 0.72,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 5, shiftTimeSeconds: 0.5 },
-    tier: "kami", induction: "turbo", unlock: "WANTED", boost: 1.03, look: { color: "#d81f2a", bodyStyle: "coupe" },
+    tier: "kami", induction: "turbo", boostSound: "garrett", unlock: "WANTED", boost: 1.03, look: { color: "#d81f2a", bodyStyle: "coupe" },
   },
   {
     id: "lamborghini-countach", displayName: "Lamborghini Countach LP5000 QV", engineName: "5.2 V12 Twin-turbo",
     redlineRpm: 7200, revLimiterRpm: 7600, cylinderCount: 12, soundTimbre: 0.8,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 5, shiftTimeSeconds: 0.5 },
-    tier: "kami", induction: "turbo", unlock: "WANTED", boost: 1.03, look: { color: "#f3f2ec", bodyStyle: "coupe" },
+    tier: "kami", induction: "turbo", boostSound: "garrett", unlock: "WANTED", boost: 1.03, look: { color: "#f3f2ec", bodyStyle: "coupe" },
   },
   {
     id: "shelby-cobra-427", displayName: "Shelby Cobra 427", engineName: "427 V8 Supercharged",
@@ -499,20 +499,20 @@ export const roster: readonly CarProfile[] = [
     id: "buick-gnx", displayName: "Buick GNX", engineName: "3.8 Big-turbo V6",
     redlineRpm: 6000, revLimiterRpm: 6300, cylinderCount: 6, soundTimbre: 0.34,
     drivetrain: "RWD", transmission: { kind: "automatic", gearCount: 4, shiftTimeSeconds: 0.25 },
-    tier: "kami", induction: "turbo", unlock: "WANTED", boost: 1.03, look: { color: "#141416", bodyStyle: "muscle" },
+    tier: "kami", induction: "turbo", boostSound: "garrett", unlock: "WANTED", boost: 1.03, look: { color: "#141416", bodyStyle: "muscle" },
   },
   {
     id: "supra-mk4-10s", displayName: "Supra MK4 10s", engineName: "2JZ Big Single Turbo",
     redlineRpm: 7800, revLimiterRpm: 8200, cylinderCount: 6, soundTimbre: 0.7,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "kami", induction: "turbo", unlock: "WANTED", boost: 1.03, look: { color: "#ff7a1a", bodyStyle: "coupe" },
+    tier: "kami", induction: "turbo", boostSound: "garrett", unlock: "WANTED", boost: 1.03, look: { color: "#ff7a1a", bodyStyle: "coupe" },
   },
   // Boosted builds: street cars built far past factory.
   {
     id: "honda-civic-eg-hatch", displayName: "Honda Civic EG Hatch", engineName: "K24 Turbo I4",
     redlineRpm: 8600, revLimiterRpm: 9050, cylinderCount: 4, soundTimbre: 0.9,
     drivetrain: "FWD", transmission: { kind: "manual", gearCount: 5, shiftTimeSeconds: 0.5 },
-    tier: "kami", induction: "turbo", unlock: "WANTED", boost: 1.03, look: { color: "#f2f2ee", bodyStyle: "hatch" },
+    tier: "kami", induction: "turbo", boostSound: "garrett", unlock: "WANTED", boost: 1.03, look: { color: "#f2f2ee", bodyStyle: "hatch" },
   },
   {
     id: "mustang-cobra-terminator", displayName: "Mustang Cobra Terminator", engineName: "4.6 DOHC V8 Supercharged",
