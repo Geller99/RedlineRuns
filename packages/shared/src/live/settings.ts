@@ -1,5 +1,4 @@
 import { roster } from "../cars/roster";
-import { ENTRY_FEES } from "../economy/series";
 import { DIFFICULTIES, type Difficulty, isPlayerDifficulty } from "../sim/difficulty";
 import type { RoomPhase, RoomSettings } from "./protocol";
 
@@ -15,7 +14,12 @@ export type CreateRoomRequest = {
 };
 
 const isDifficulty = isPlayerDifficulty; // players never pick the house level
-const STAKES: readonly number[] = ENTRY_FEES; // widen the exact tuple to plain numbers, so .includes takes any number
+// A private race's entry: any amount in steps of 25 (the RACE tab's slider), up to a sanity cap.
+// Whether you can afford it is checked when you join, against your wallet.
+export const PRIVATE_STAKE_STEP = 25;
+export const MAX_PRIVATE_STAKE = 1_000_000;
+export const isPrivateStake = (v: unknown): v is number =>
+  typeof v === "number" && Number.isInteger(v) && v >= PRIVATE_STAKE_STEP && v <= MAX_PRIVATE_STAKE && v % PRIVATE_STAKE_STEP === 0;
 
 // Checks a create-room request and turns it into the room's locked settings. Null if anything's off.
 export const parseCreateRoom = (data: unknown): RoomSettings | null => {
@@ -24,7 +28,7 @@ export const parseCreateRoom = (data: unknown): RoomSettings | null => {
   const car = roster.find((c) => c.id === d.carId);
   if (!car || !isDifficulty(d.difficulty)) return null;
   if (typeof d.finishM !== "number" || !LIVE_DISTANCES_M.includes(d.finishM)) return null;
-  if (typeof d.stake !== "number" || !STAKES.includes(d.stake)) return null;
+  if (!isPrivateStake(d.stake)) return null;
   return { finishM: d.finishM, difficulty: d.difficulty, tier: car.tier, stake: d.stake, open: false };
 };
 

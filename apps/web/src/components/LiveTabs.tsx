@@ -12,6 +12,9 @@ import { FeedTab } from "./FeedTab";
 import { PrivacyTerms } from "./PrivacyTerms";
 import { ProfileTab } from "./ProfileTab";
 import { RaceTab } from "./RaceTab";
+import { RankedEntry } from "./RankedEntry";
+import { PrivateEntry } from "./PrivateEntry";
+import { useRaceStep } from "../hooks/useRaceStep";
 import { RankingsTab } from "./RankingsTab";
 import { ReplayBox } from "./ReplayBox";
 
@@ -30,6 +33,7 @@ export const LiveTabs = ({ session, desktop }: LiveTabsProps) => {
   const sharing = useBest((s) => s.sharing !== null);
   const privacy = usePrivacy((s) => s.view === "profile");
   const loadMe = useProfile((s) => s.loadMe);
+  const step = useRaceStep((s) => s.step); // RACE was pressed: its entry step stands in for the tabs
 
   // Fresh card and rivals each time the tabs appear (after a race, they've changed).
   useEffect(() => {
@@ -40,6 +44,8 @@ export const LiveTabs = ({ session, desktop }: LiveTabsProps) => {
   if (replaying) return <ReplayBox />;
   if (sharing) return <BestShare />;
   if (viewing) return <DriverProfile config={session.config} />;
+  if (step === "ranked") return <RankedEntry session={session} />;
+  if (step === "private") return <PrivateEntry session={session} />;
 
   return (
     <>

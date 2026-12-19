@@ -105,7 +105,7 @@ export {
   QUIT_MS,
 } from "./live/room";
 
-export { LIVE_DISTANCES_M, parseCreateRoom, type CreateRoomRequest, type RoomInfo } from "./live/settings";
+export { LIVE_DISTANCES_M, MAX_PRIVATE_STAKE, PRIVATE_STAKE_STEP, isPrivateStake, parseCreateRoom, type CreateRoomRequest, type RoomInfo } from "./live/settings";
 export { DEFAULT_LAG_S, LAG_SAMPLES, LATE_TAP_S, acceptTap, addLagSample, judge, lagSeconds, liveSetup, raceTimeAt } from "./live/referee";
 
 // V2: accounts (driver names, login codes, the sign-in API) and ranks.

@@ -6,6 +6,7 @@ import { serverNow } from "../live/clock";
 import { copyRoomLink, linkFor, shareRoom } from "../live/share";
 import { useLiveMode } from "../hooks/useLiveMode";
 import { useLiveRoom } from "../hooks/useLiveRoom";
+import { useRaceStep } from "../hooks/useRaceStep";
 import { usePhoneLayout } from "../hooks/usePhoneLayout";
 import { useTicker } from "../hooks/useTicker";
 import { CodeDigits } from "./CodeDigits";
@@ -14,7 +15,7 @@ import { StageModal } from "./StageModal";
 const SLOW_MS = 10_000; // "Opening your room…" this long: say so, and offer to try again
 
 type PrivateMatchDialogProps = {
-  readonly config: RaceConfig; // the creator's picks: distance, difficulty, car, stake (entry)
+  readonly config: RaceConfig; // the creator's picks: distance, difficulty, car (the entry is PRIVATE's slider)
 };
 
 // The Private Match dialog, over the track: CREATE or JOIN, then your room's code, link and QR.
@@ -32,6 +33,7 @@ export const PrivateMatchDialog = ({ config }: PrivateMatchDialogProps) => {
   const joinByCode = useLiveRoom((s) => s.joinByCode);
   const leave = useLiveRoom((s) => s.leave);
   const phone = usePhoneLayout();
+  const stake = useRaceStep((s) => s.privateStake); // the entry picked on PRIVATE's slider
   const [code, setCode] = useState("");
   const [copied, setCopied] = useState(false);
   const [slow, setSlow] = useState(false); // the room is taking too long to open
@@ -58,7 +60,7 @@ export const PrivateMatchDialog = ({ config }: PrivateMatchDialogProps) => {
 
   const onCreate = async () => {
     setSlow(false);
-    await create({ finishM: config.distanceM, difficulty: config.difficulty, stake: config.entry, carId: config.carId });
+    await create({ finishM: config.distanceM, difficulty: config.difficulty, stake, carId: config.carId });
     if (useLiveRoom.getState().status !== "ended") openDialog("room"); // failed: stay here so the error shows
   };
 
@@ -90,7 +92,7 @@ export const PrivateMatchDialog = ({ config }: PrivateMatchDialogProps) => {
           <div className="sd-head"><span>PRIVATE MATCH</span>{close}</div>
           <button type="button" className="sd-choice sd-primary" disabled={busy} onClick={() => void onCreate()}>
             <b>CREATE ROOM</b>
-            <small>Uses your picks: {picksLine(config.distanceM, config.difficulty, config.entry)}</small>
+            <small>Uses your picks: {picksLine(config.distanceM, config.difficulty, stake)}</small>
           </button>
           <button type="button" className="sd-choice" onClick={() => openDialog("join")}>
             <b>JOIN ROOM</b>
