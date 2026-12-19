@@ -9,6 +9,9 @@ import {
   type BestRun,
   type InputLog,
   type RunCheck,
+  DIFFICULTIES,
+  aiGhostTimeS,
+  type Difficulty,
 } from "@redline/shared";
 import { newUserId } from "../auth/crypto";
 import { ledgerRow } from "./ledger";
@@ -26,6 +29,7 @@ type BestRow = {
   readonly tires: number;
   readonly time_s: number;
   readonly taps: string;
+  readonly ai: string | null; // a crew driver's AI level for that race; null for a person
   readonly difficulty: string;
   readonly finish_m: number;
   readonly ended_at: number;
@@ -38,7 +42,7 @@ export type LoadedBest = { readonly best: BestRun; readonly raceId: string; read
 export const loadBest = async (db: D1Database, name: string): Promise<LoadedBest | null> => {
   const row = await db
     .prepare(
-      `SELECT e.race_id, e.seat, e.user_id, u.name, e.car_id, e.engine, e.tires, e.time_s, e.taps, r.difficulty, r.finish_m, r.ended_at
+      `SELECT e.race_id, e.seat, e.user_id, u.name, e.car_id, e.engine, e.tires, e.time_s, e.taps, e.ai, r.difficulty, r.finish_m, r.ended_at
        FROM users u JOIN race_entries e ON e.user_id = u.id JOIN races r ON r.id = e.race_id
        WHERE u.name_key = ?1 AND ABS(r.finish_m - ?2) < 0.01 AND e.time_s IS NOT NULL
        ORDER BY e.time_s ASC, r.ended_at ASC LIMIT 1`,
@@ -48,16 +52,16 @@ export const loadBest = async (db: D1Database, name: string): Promise<LoadedBest
   const taps = row ? parseTaps(JSON.parse(row.taps)) : null;
   if (!row || !taps) return null;
   const { rank } = rankStanding(await loadRankRaces(db, row.user_id));
-  return {
-    raceId: row.race_id,
-    seat: row.seat,
-    best: {
-      ownerId: row.user_id, ownerName: row.name, rank, carId: row.car_id,
-      condition: { engineHealth: row.engine, tireHealth: row.tires },
-      difficulty: row.difficulty as BestRun["difficulty"], // a saved race only ever has a real difficulty
-      finishM: row.finish_m, timeS: row.time_s, taps, at: row.ended_at,
-    },
+  const best: BestRun = {
+    ownerId: row.user_id, ownerName: row.name, rank, carId: row.car_id,
+    condition: { engineHealth: row.engine, tireHealth: row.tires },
+    difficulty: row.difficulty as BestRun["difficulty"], // a saved race only ever has a real difficulty
+    finishM: row.finish_m, timeS: row.time_s, taps, at: row.ended_at,
+    ...(row.ai && row.ai in DIFFICULTIES && { ai: row.ai as Difficulty }), // a crew driver: their AI is the ghost
   };
+  // A crew driver never tapped, so the ghost is their AI, and the time to beat is the time that ghost drives.
+  const aiTime = aiGhostTimeS(best);
+  return { raceId: row.race_id, seat: row.seat, best: aiTime === null ? best : { ...best, timeS: aiTime } };
 };
 
 // Tries at one driver's link in the last hour, from everyone: the rate limit.

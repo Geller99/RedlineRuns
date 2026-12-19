@@ -164,7 +164,10 @@ export const useStageProps = (session: RaceSession): StageProps => {
     canvas: {
       setup: session.setup,
       playerIndex: 0,
-      started: session.phase !== "line",
+      // Only while your offline race is really running. Coming back from a Beat My Run, a replay or a live room,
+      // the track gets this setup again: if a finished race ("done") counted as started, a fresh race would run
+      // in the background with nobody driving. And with LIVE on, practice never runs.
+      started: !live && session.phase === "racing",
       // LIVE on but no race yet: the offline car stays parked at the line.
       lineCue: live ? liveCue(room?.phase, secondsLeft, phone) : session.lineCue,
       tag: live ? "LIVE · PRIVATE MATCH" : session.tag,
