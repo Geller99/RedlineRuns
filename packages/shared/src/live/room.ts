@@ -1,3 +1,4 @@
+import { activeRoster } from "../cars/active";
 import { roster } from "../cars/roster";
 import { canDrive, higherRank } from "../cars/unlocks";
 import type { Currency } from "../accounts/api";
@@ -255,7 +256,7 @@ const crewHearsAsk = (room: Room, now: number): Room => ({
 // The tier moved: a car from it for this player. The first one A to Z they've unlocked and that isn't broken.
 // Empty: nothing in that tier is open to them yet.
 const firstCarOf = (tier: Tier, garage: Garage, peak: Rank): string => {
-  const cars = roster.filter((c) => c.tier === tier && canDrive(c, peak)).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const cars = activeRoster.filter((c) => c.tier === tier && canDrive(c, peak)).sort((a, b) => a.displayName.localeCompare(b.displayName));
   return (cars.find((c) => canRace(conditionOf(garage, c.id))) ?? cars[0])?.id ?? "";
 };
 

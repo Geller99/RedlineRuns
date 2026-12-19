@@ -1,4 +1,6 @@
+import { canDrive, roster } from "@redline/shared";
 import type { RaceSession } from "../hooks/useRaceSession";
+import { useAccount } from "../hooks/useAccount";
 import { useBest } from "../hooks/useBest";
 import { useCarCheck } from "../hooks/useCarCheck";
 import { useMatchmaking } from "../hooks/useMatchmaking";
@@ -8,6 +10,7 @@ import { CarSelect } from "./pickers/CarSelect";
 import { ModeSwitch } from "./ModeSwitch";
 import "../styles/pitSheet.css";
 import "../styles/live.css";
+import "../styles/raceStep.css";
 
 type RaceTabProps = {
   readonly session: RaceSession;
@@ -28,6 +31,10 @@ export const RaceTab = ({ session }: RaceTabProps) => {
   const openStep = useRaceStep((s) => s.open);
   const { config, changeConfig } = session;
   const picker = { config, onChange: changeConfig, disabled: false };
+  // A car picked offline (where every car is open) can be rank-locked live: say so, and hold RACE.
+  const peak = useAccount((s) => s.me?.peak ?? "ROOKIE");
+  const car = roster.find((c) => c.id === config.carId);
+  const locked = car !== undefined && !canDrive(car, peak);
 
   return (
     <>
@@ -45,8 +52,9 @@ export const RaceTab = ({ session }: RaceTabProps) => {
       </div>
       {/* RANKED (open matchmaking) or PRIVATE (a room for a friend): small, so RACE stays the main button */}
       <ModeSwitch mode={mode} onChange={setMode} />
+      {locked && <p className="step-line warn">🔒 {car?.unlock} car in live races: pick another</p>}
       <div className="race-actions">
-        <button type="button" className="race-start" disabled={checkBusy || finding} onClick={() => openStep(mode === "open" ? "ranked" : "private")}>
+        <button type="button" className="race-start" disabled={checkBusy || finding || locked} onClick={() => openStep(mode === "open" ? "ranked" : "private")}>
           RACE
         </button>
         <button type="button" className="race-best" disabled={!hasBest} onClick={() => me && void useBest.getState().openShare(me.name)}>

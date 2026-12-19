@@ -1,4 +1,4 @@
-import { roster } from "../cars/roster";
+import { activeRoster } from "../cars/active";
 import type { Difficulty } from "../sim/difficulty";
 import { createRng } from "../sim/rng";
 
@@ -16,7 +16,8 @@ export type DailyMatchup = {
 // UTC, so the day flips at the same moment for everyone.
 export const dayKey = (now: Date): string => now.toISOString().slice(0, 10);
 
-const ELITE = roster.filter((car) => car.tier === "elite");
+// The stock elite cars: boosted versions are rank-locked in live, so they stay out of the daily.
+const ELITE = activeRoster.filter((car) => car.tier === "elite" && !car.unlock);
 
 // roll is 0..1 from the seeded RNG.
 const pick = <T>(items: readonly T[], roll: number): T => {

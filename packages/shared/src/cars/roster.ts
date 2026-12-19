@@ -164,7 +164,7 @@ export const roster: readonly CarProfile[] = [
     id: "infiniti-q50-red-sport-400", displayName: "Infiniti Q50 Red Sport 400", engineName: "VR30DDTT V6",
     redlineRpm: 6800, revLimiterRpm: 7150, cylinderCount: 6, soundTimbre: 0.57,
     drivetrain: "AWD", transmission: { kind: "automatic", gearCount: 7, shiftTimeSeconds: 0.25 },
-    tier: "elite", induction: "turbo", boostSound: "oemTwin", look: { color: "#657c9b", bodyStyle: "hatch" },
+    tier: "elite", induction: "turbo", boostSound: "oemTwin", retired: true, look: { color: "#657c9b", bodyStyle: "hatch" },
   },
   {
     id: "nissan-350z", displayName: "Nissan 350Z", engineName: "VQ35DE V6",
@@ -519,5 +519,80 @@ export const roster: readonly CarProfile[] = [
     redlineRpm: 7200, revLimiterRpm: 7600, cylinderCount: 8, soundTimbre: 0.42,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
     tier: "kami", induction: "supercharged", boostSound: "roots", unlock: "WANTED", boost: 1.03, look: { color: "#16181c", bodyStyle: "muscle" },
+  },
+
+  // ── Boosted versions (Dec 2026): a car you know with a turbo or blower on it, a tier up from the stock one.
+  // Live races: OUTLAW opens them. Offline: open to everyone, like every other car.
+  {
+    id: "infiniti-g37-twin-turbo", displayName: "Infiniti G37 Twin Turbo", engineName: "VQ37VHR Twin-turbo V6",
+    redlineRpm: 7500, revLimiterRpm: 7900, cylinderCount: 6, soundTimbre: 0.63,
+    drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
+    tier: "elite", induction: "turbo", boostSound: "twinScroll", unlock: "OUTLAW", look: { color: "#9aa6c4", bodyStyle: "coupe" },
+  },
+  {
+    id: "corvette-z06-twin-turbo", displayName: "Corvette Z06 Twin Turbo", engineName: "LS7 Twin-turbo V8",
+    redlineRpm: 7600, revLimiterRpm: 8000, cylinderCount: 8, soundTimbre: 0.26,
+    drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
+    tier: "elite", induction: "turbo", boostSound: "garrett", unlock: "OUTLAW", look: { color: "#f5d84a", bodyStyle: "coupe" },
+  },
+  {
+    id: "chevrolet-corvette-c8-twin-turbo", displayName: "Corvette C8 Twin Turbo", engineName: "LT2 Twin-turbo V8",
+    redlineRpm: 6500, revLimiterRpm: 6850, cylinderCount: 8, soundTimbre: 0.28,
+    drivetrain: "RWD", transmission: { kind: "dct", gearCount: 8, shiftTimeSeconds: 0.1 },
+    tier: "kami", induction: "turbo", boostSound: "garrett", unlock: "OUTLAW", look: { color: "#e8452c", bodyStyle: "coupe" },
+  },
+  {
+    id: "mustang-gt-procharged", displayName: "Mustang GT ProCharged", engineName: "5.0 Coyote V8 ProCharger",
+    redlineRpm: 7500, revLimiterRpm: 7900, cylinderCount: 8, soundTimbre: 0.64,
+    drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
+    tier: "elite", induction: "supercharged", boostSound: "procharger", unlock: "OUTLAW", look: { color: "#1f6fd1", bodyStyle: "muscle" },
+  },
+  {
+    id: "chevrolet-camaro-ss-turbo", displayName: "Camaro SS Turbo", engineName: "LT1 Turbo V8",
+    redlineRpm: 6500, revLimiterRpm: 6850, cylinderCount: 8, soundTimbre: 0.27,
+    drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
+    tier: "elite", induction: "turbo", boostSound: "garrett", unlock: "OUTLAW", look: { color: "#a8403b", bodyStyle: "muscle" },
+  },
+  {
+    id: "nissan-350z-twin-turbo", displayName: "Nissan 350Z Twin Turbo", engineName: "VQ35DE Twin-turbo V6",
+    redlineRpm: 6800, revLimiterRpm: 7150, cylinderCount: 6, soundTimbre: 0.6,
+    drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
+    tier: "sport", induction: "turbo", boostSound: "twinScroll", unlock: "OUTLAW", look: { color: "#e07a2c", bodyStyle: "coupe" },
+  },
+  {
+    id: "mazda-mx-5-turbo", displayName: "Mazda MX-5 Turbo", engineName: "Skyactiv-G Turbo I4",
+    redlineRpm: 7500, revLimiterRpm: 7900, cylinderCount: 4, soundTimbre: 0.55,
+    drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
+    tier: "sport", induction: "turbo", boostSound: "twinScroll", unlock: "OUTLAW", look: { color: "#b23a4a", bodyStyle: "coupe" },
+  },
+  {
+    id: "toyota-gr86-supercharged", displayName: "Toyota GR86 Supercharged", engineName: "FA24 Supercharged Flat-four",
+    redlineRpm: 7400, revLimiterRpm: 7800, cylinderCount: 4, soundTimbre: 0.4,
+    drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
+    tier: "sport", induction: "supercharged", boostSound: "roots", unlock: "OUTLAW", look: { color: "#3f74cf", bodyStyle: "coupe" },
+  },
+  {
+    id: "bmw-m3-e46-supercharged", displayName: "BMW M3 E46 Supercharged", engineName: "S54 Supercharged I6",
+    redlineRpm: 8000, revLimiterRpm: 8400, cylinderCount: 6, soundTimbre: 0.74,
+    drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
+    tier: "sport", induction: "supercharged", boostSound: "twinScrew", unlock: "OUTLAW", look: { color: "#2f4a7a", bodyStyle: "muscle" },
+  },
+  {
+    id: "honda-civic-ek-procharged", displayName: "Honda Civic EK ProCharged", engineName: "B18C ProCharged I4",
+    redlineRpm: 8400, revLimiterRpm: 8850, cylinderCount: 4, soundTimbre: 0.88,
+    drivetrain: "FWD", transmission: { kind: "manual", gearCount: 5, shiftTimeSeconds: 0.5 },
+    tier: "sport", induction: "supercharged", boostSound: "procharger", unlock: "OUTLAW", look: { color: "#d7263d", bodyStyle: "hatch" },
+  },
+  {
+    id: "bmw-m550d", displayName: "BMW M550d", engineName: "N57S Quad-turbo Diesel I6",
+    redlineRpm: 5200, revLimiterRpm: 5450, cylinderCount: 6, soundTimbre: 0.28,
+    drivetrain: "AWD", transmission: { kind: "automatic", gearCount: 8, shiftTimeSeconds: 0.25 },
+    tier: "elite", induction: "turbo", boostSound: "diesel", unlock: "OUTLAW", look: { color: "#3d4f6e", bodyStyle: "muscle" },
+  },
+  {
+    id: "audi-r10-tdi", displayName: "Audi R10 TDI", engineName: "5.5 V12 Twin-turbo Diesel",
+    redlineRpm: 5000, revLimiterRpm: 5250, cylinderCount: 12, soundTimbre: 0.3,
+    drivetrain: "RWD", transmission: { kind: "dct", gearCount: 6, shiftTimeSeconds: 0.1 },
+    tier: "kami", induction: "turbo", boostSound: "diesel", unlock: "OUTLAW", look: { color: "#c8ccd2", bodyStyle: "coupe" },
   },
 ];

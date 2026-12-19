@@ -1,4 +1,5 @@
-import { roster, type Tier } from "@redline/shared";
+import { activeRoster, canDrive, type Tier } from "@redline/shared";
+import { useAccount } from "../hooks/useAccount";
 
 type TierCarSelectProps = {
   readonly tier: Tier;
@@ -9,8 +10,10 @@ type TierCarSelectProps = {
 
 // Cars of one tier only, A to Z: what you can race in this room.
 // The host browsing another tier in the pit lane isn't in one of these cars yet: "Pick a car…" shows until they do.
+// It's always live, so a rank-locked car shows its lock and can't be picked.
 export const TierCarSelect = ({ tier, carId, disabled, onPick }: TierCarSelectProps) => {
-  const cars = roster.filter((c) => c.tier === tier).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const peak = useAccount((s) => s.me?.peak ?? "ROOKIE");
+  const cars = activeRoster.filter((c) => c.tier === tier).sort((a, b) => a.displayName.localeCompare(b.displayName));
   const inList = cars.some((c) => c.id === carId);
   return (
     <select
@@ -23,7 +26,9 @@ export const TierCarSelect = ({ tier, carId, disabled, onPick }: TierCarSelectPr
     >
       {!inList && <option value="" disabled>Pick a car…</option>}
       {cars.map((car) => (
-        <option key={car.id} value={car.id}>{car.displayName} · {car.engineName}</option>
+        <option key={car.id} value={car.id} disabled={!canDrive(car, peak)}>
+          {canDrive(car, peak) ? `${car.displayName} · ${car.engineName}` : `${car.displayName} · 🔒 ${car.unlock ?? ""}`}
+        </option>
       ))}
     </select>
   );

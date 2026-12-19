@@ -1,4 +1,4 @@
-import { roster } from "../cars/roster";
+import { activeRoster } from "../cars/active";
 import type { Tier } from "../cars/types";
 import type { Currency } from "../accounts/api";
 import { potFor } from "../live/money";
@@ -184,7 +184,7 @@ export const crewLevel = (d: CrewDriver, now: number): Difficulty =>
 
 // Their favourite car in a tier: always the same one.
 export const crewCar = (d: CrewDriver, tier: Tier): string => {
-  const cars = roster.filter((c) => c.tier === tier).map((c) => c.id).sort();
+  const cars = activeRoster.filter((c) => c.tier === tier).map((c) => c.id).sort();
   return cars[Math.floor(unit(`${d.id}:${tier}`) * cars.length)] ?? cars[0] ?? "";
 };
 

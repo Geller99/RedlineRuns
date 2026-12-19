@@ -38,7 +38,8 @@ export type CarProfile = {
   readonly tier: Tier;
   readonly induction?: Induction; // turbo: spool and blow-off flutter; supercharged: the whine
   readonly boostSound?: BoostSound; // how the boost sounds; off: the induction's default (see BoostSound)
-  readonly unlock?: Rank; // Kami cars: the best rank ever reached that opens them (OUTLAW or WANTED)
+  readonly unlock?: Rank; // live races only: the best rank ever reached that opens it (OUTLAW or WANTED). Offline is open
+  readonly retired?: boolean; // taken out of the game: no picker, rival, crew or daily shows it, but old races in it still load
   readonly boost?: number; // boosted classics: × the tier's pace, so a 60s legend runs with hypercars
   readonly look: {
     readonly color: string;
