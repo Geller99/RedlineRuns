@@ -68,7 +68,7 @@ export const roster: readonly CarProfile[] = [
     id: "impreza-sti", displayName: "Impreza STI", engineName: "EJ25 Boxer",
     redlineRpm: 6900, revLimiterRpm: 7250, cylinderCount: 4, soundTimbre: 0.2,
     drivetrain: "AWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "street", induction: "turbo", look: { color: "#5075ef", bodyStyle: "hatch" },
+    tier: "street", induction: "turbo", boostSound: "sneeze", look: { color: "#5075ef", bodyStyle: "hatch" },
   },
   {
     id: "bmw-m3-e46", displayName: "BMW M3 E46", engineName: "S54 I6",
@@ -291,7 +291,7 @@ export const roster: readonly CarProfile[] = [
     id: "mitsubishi-3000gt-vr-4", displayName: "Mitsubishi 3000GT VR-4", engineName: "6G72 Twin-turbo V6",
     redlineRpm: 7000, revLimiterRpm: 7350, cylinderCount: 6, soundTimbre: 0.57,
     drivetrain: "AWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "sport", induction: "turbo", look: { color: "#b25757", bodyStyle: "coupe" },
+    tier: "sport", induction: "turbo", boostSound: "darkTurbo", look: { color: "#b25757", bodyStyle: "coupe" },
   },
   {
     id: "subaru-brz", displayName: "Subaru BRZ", engineName: "FA24 Flat-four",
@@ -387,7 +387,7 @@ export const roster: readonly CarProfile[] = [
     id: "ford-focus-rs", displayName: "Ford Focus RS", engineName: "2.3 EcoBoost I4",
     redlineRpm: 6800, revLimiterRpm: 7150, cylinderCount: 4, soundTimbre: 0.45,
     drivetrain: "AWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "street", induction: "turbo", look: { color: "#83b3df", bodyStyle: "hatch" },
+    tier: "street", induction: "turbo", boostSound: "sneeze", look: { color: "#83b3df", bodyStyle: "hatch" },
   },
   {
     id: "chevrolet-corvette-c8-stingray", displayName: "Chevrolet Corvette C8 Stingray", engineName: "LT2 V8",
@@ -499,20 +499,20 @@ export const roster: readonly CarProfile[] = [
     id: "buick-gnx", displayName: "Buick GNX", engineName: "3.8 Big-turbo V6",
     redlineRpm: 6000, revLimiterRpm: 6300, cylinderCount: 6, soundTimbre: 0.34,
     drivetrain: "RWD", transmission: { kind: "automatic", gearCount: 4, shiftTimeSeconds: 0.25 },
-    tier: "kami", induction: "turbo", boostSound: "garrett", unlock: "WANTED", boost: 1.03, look: { color: "#141416", bodyStyle: "muscle" },
+    tier: "kami", induction: "turbo", boostSound: "darkTurbo", unlock: "WANTED", boost: 1.03, look: { color: "#141416", bodyStyle: "muscle" },
   },
   {
     id: "supra-mk4-10s", displayName: "Supra MK4 10s", engineName: "2JZ Big Single Turbo",
     redlineRpm: 7800, revLimiterRpm: 8200, cylinderCount: 6, soundTimbre: 0.7,
     drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
-    tier: "kami", induction: "turbo", boostSound: "garrett", unlock: "WANTED", boost: 1.03, look: { color: "#ff7a1a", bodyStyle: "coupe" },
+    tier: "kami", induction: "turbo", boostSound: "surge", unlock: "WANTED", boost: 1.03, look: { color: "#ff7a1a", bodyStyle: "coupe" },
   },
   // Boosted builds: street cars built far past factory.
   {
     id: "honda-civic-eg-hatch", displayName: "Honda Civic EG Hatch", engineName: "K24 Turbo I4",
     redlineRpm: 8600, revLimiterRpm: 9050, cylinderCount: 4, soundTimbre: 0.9,
     drivetrain: "FWD", transmission: { kind: "manual", gearCount: 5, shiftTimeSeconds: 0.5 },
-    tier: "kami", induction: "turbo", boostSound: "garrett", unlock: "WANTED", boost: 1.03, look: { color: "#f2f2ee", bodyStyle: "hatch" },
+    tier: "kami", induction: "turbo", boostSound: "surge", unlock: "WANTED", boost: 1.03, look: { color: "#f2f2ee", bodyStyle: "hatch" },
   },
   {
     id: "mustang-cobra-terminator", displayName: "Mustang Cobra Terminator", engineName: "4.6 DOHC V8 Supercharged",
@@ -594,5 +594,53 @@ export const roster: readonly CarProfile[] = [
     redlineRpm: 5000, revLimiterRpm: 5250, cylinderCount: 12, soundTimbre: 0.3,
     drivetrain: "RWD", transmission: { kind: "dct", gearCount: 6, shiftTimeSeconds: 0.1 },
     tier: "kami", induction: "turbo", boostSound: "diesel", unlock: "OUTLAW", look: { color: "#c8ccd2", bodyStyle: "coupe" },
+  },
+  {
+    id: "infiniti-g37-procharged", displayName: "Infiniti G37 ProCharged", engineName: "VQ37VHR ProCharged V6",
+    redlineRpm: 7500, revLimiterRpm: 7900, cylinderCount: 6, soundTimbre: 0.62,
+    drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
+    tier: "elite", induction: "supercharged", boostSound: "procharger", unlock: "OUTLAW", look: { color: "#6f7fa3", bodyStyle: "coupe" },
+  },
+  {
+    id: "infiniti-g37-supercharged", displayName: "Infiniti G37 Supercharged", engineName: "VQ37VHR Supercharged V6",
+    redlineRpm: 7500, revLimiterRpm: 7900, cylinderCount: 6, soundTimbre: 0.58,
+    drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
+    tier: "elite", induction: "supercharged", boostSound: "darkBlower", unlock: "OUTLAW", look: { color: "#4d5873", bodyStyle: "coupe" },
+  },
+  {
+    id: "honda-civic-ek-turbo", displayName: "Honda Civic EK Turbo", engineName: "B18C Big-turbo I4",
+    redlineRpm: 8400, revLimiterRpm: 8850, cylinderCount: 4, soundTimbre: 0.86,
+    drivetrain: "FWD", transmission: { kind: "manual", gearCount: 5, shiftTimeSeconds: 0.5 },
+    tier: "sport", induction: "turbo", boostSound: "surge", unlock: "OUTLAW", look: { color: "#f2f2ee", bodyStyle: "hatch" },
+  },
+  {
+    id: "honda-civic-ek-supercharged", displayName: "Honda Civic EK Supercharged", engineName: "B18C Supercharged I4",
+    redlineRpm: 8400, revLimiterRpm: 8850, cylinderCount: 4, soundTimbre: 0.84,
+    drivetrain: "FWD", transmission: { kind: "manual", gearCount: 5, shiftTimeSeconds: 0.5 },
+    tier: "sport", induction: "supercharged", boostSound: "roots", unlock: "OUTLAW", look: { color: "#2a5fb8", bodyStyle: "hatch" },
+  },
+  {
+    id: "lexus-is-f-supercharged", displayName: "Lexus IS F Supercharged", engineName: "2UR-GSE Supercharged V8",
+    redlineRpm: 6800, revLimiterRpm: 7150, cylinderCount: 8, soundTimbre: 0.34,
+    drivetrain: "RWD", transmission: { kind: "automatic", gearCount: 8, shiftTimeSeconds: 0.25 },
+    tier: "elite", induction: "supercharged", boostSound: "luxury", unlock: "OUTLAW", look: { color: "#25488a", bodyStyle: "hatch" },
+  },
+  {
+    id: "dodge-charger-scat-pack-supercharged", displayName: "Charger Scat Pack Supercharged", engineName: "6.4 HEMI Supercharged V8",
+    redlineRpm: 6400, revLimiterRpm: 6750, cylinderCount: 8, soundTimbre: 0.22,
+    drivetrain: "RWD", transmission: { kind: "automatic", gearCount: 8, shiftTimeSeconds: 0.25 },
+    tier: "elite", induction: "supercharged", boostSound: "darkBlower", unlock: "OUTLAW", look: { color: "#b06a35", bodyStyle: "hatch" },
+  },
+  {
+    id: "nissan-370z-turbo", displayName: "Nissan 370Z Turbo", engineName: "VQ37VHR Turbo V6",
+    redlineRpm: 7500, revLimiterRpm: 7900, cylinderCount: 6, soundTimbre: 0.6,
+    drivetrain: "RWD", transmission: { kind: "manual", gearCount: 6, shiftTimeSeconds: 0.5 },
+    tier: "elite", induction: "turbo", boostSound: "sneeze", unlock: "OUTLAW", look: { color: "#cfd3db", bodyStyle: "coupe" },
+  },
+  {
+    id: "toyota-gr-supra-big-turbo", displayName: "Toyota GR Supra Big Turbo", engineName: "B58 Big-turbo I6",
+    redlineRpm: 7000, revLimiterRpm: 7350, cylinderCount: 6, soundTimbre: 0.6,
+    drivetrain: "RWD", transmission: { kind: "automatic", gearCount: 8, shiftTimeSeconds: 0.25 },
+    tier: "elite", induction: "turbo", boostSound: "surge", unlock: "OUTLAW", look: { color: "#d49a35", bodyStyle: "coupe" },
   },
 ];
