@@ -3,14 +3,13 @@ import { roster } from "./roster";
 import { canDrive, canDriveId, higherRank, unlockRankOf } from "./unlocks";
 
 describe("Kami unlocks", () => {
-  it("only Kami cars are locked, a few at OUTLAW and the rest at WANTED", () => {
-    const locked = roster.filter((c) => c.unlock);
-    expect(locked.every((c) => c.tier === "kami")).toBe(true);
+  it("every Kami car is locked, and outside Kami only the boosted versions are, all at OUTLAW", () => {
     expect(roster.filter((c) => c.tier === "kami").every((c) => c.unlock)).toBe(true);
-    const outlaw = locked.filter((c) => c.unlock === "OUTLAW").length;
-    expect(outlaw).toBeGreaterThanOrEqual(3);
-    expect(outlaw).toBeLessThan(locked.length / 2);
-    expect(locked.filter((c) => c.unlock === "WANTED").length).toBeGreaterThan(outlaw);
+    const lockedOutsideKami = roster.filter((c) => c.unlock && c.tier !== "kami");
+    expect(lockedOutsideKami.length).toBeGreaterThanOrEqual(5);
+    expect(lockedOutsideKami.every((c) => c.unlock === "OUTLAW" && c.induction !== undefined)).toBe(true);
+    const kamiLocks = roster.filter((c) => c.tier === "kami");
+    expect(kamiLocks.filter((c) => c.unlock === "WANTED").length).toBeGreaterThan(kamiLocks.filter((c) => c.unlock === "OUTLAW").length / 2);
   });
 
   it("your best rank ever opens a car; below it, it stays shut", () => {

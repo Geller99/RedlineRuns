@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import {
   roster,
+  activeRoster,
   type ClientMessage,
   type CreateRoomRequest,
   type ErrorCode,
@@ -83,7 +84,8 @@ const PING_GAP_MS = 150;
 const carForTier = (preferredCarId: string, tier: RoomInfo["settings"]["tier"]): string => {
   const preferred = roster.find((c) => c.id === preferredCarId);
   if (preferred?.tier === tier) return preferred.id;
-  const first = roster.filter((c) => c.tier === tier).sort((a, b) => a.displayName.localeCompare(b.displayName))[0];
+  const cars = activeRoster.filter((c) => c.tier === tier).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const first = cars.find((c) => !c.unlock) ?? cars[0]; // a car without a rank lock if the tier has one
   return first?.id ?? preferredCarId;
 };
 

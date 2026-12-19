@@ -5,6 +5,7 @@ import {
   createAiDriver,
   createHumanDriver,
   roster,
+  activeRoster,
   type CarProfile,
   type Condition,
   type DailyMatchup,
@@ -63,7 +64,7 @@ export const carById = (id: string): CarProfile => roster.find((c) => c.id === i
 
 // Like V19: a random car from your tier, never your own.
 const pickRival = (car: CarProfile): CarProfile => {
-  const pool = roster.filter((c) => c.tier === car.tier && c.id !== car.id);
+  const pool = activeRoster.filter((c) => c.tier === car.tier && c.id !== car.id);
   return pool[Math.floor(Math.random() * pool.length)] ?? car;
 };
 
