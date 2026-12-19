@@ -2,6 +2,7 @@ import { roster } from "../cars/roster";
 import { parseDriverName } from "../accounts/names";
 import { RANKS, type Rank } from "../ranks/ranks";
 import { DIFFICULTIES, type Difficulty, isPlayerDifficulty } from "../sim/difficulty";
+import { createAiDriver } from "../sim/ai";
 import { FRESH_CONDITION, createHumanDriver, type Condition } from "../sim/drivers";
 import { isValidLog, type InputLog, type RaceInput } from "../sim/inputs";
 import { simulateRace, type RaceSetup } from "../sim/race";
@@ -34,8 +35,11 @@ export type BestRun = {
   readonly difficulty: Difficulty; // the run's difficulty: your run uses it too, so both are judged alike
   readonly finishM: number;
   readonly timeS: number;
-  readonly taps: InputLog;
+  readonly taps: InputLog; // empty for a crew driver: the house AI drives in the sim, it never taps
   readonly at: number; // when the run was made (ms)
+  // A crew driver's run: the ghost is the house AI at this level (in their car and condition), not a tap replay.
+  // Its plan is seeded by the run, so every try faces the same drive, and timeS is that drive's own time.
+  readonly ai?: Difficulty;
 };
 
 // ── The race ──
@@ -53,10 +57,16 @@ export const ghostSetup = (best: BestRun, carId: string, taps: InputLog = []): R
     finishM: best.finishM,
     racers: [
       { kind: "human", driver: createHumanDriver(you, best.difficulty, FRESH_CONDITION), inputs: taps },
-      { kind: "human", driver: createHumanDriver(them, best.difficulty, best.condition), inputs: best.taps },
+      best.ai
+        ? { kind: "ai", driver: createAiDriver(them, best.ai), difficulty: best.ai } // a crew driver: their AI drives
+        : { kind: "human", driver: createHumanDriver(them, best.difficulty, best.condition), inputs: best.taps },
     ],
   };
 };
+
+// A crew driver's run: the time their AI ghost actually drives (the time to beat). Null: it didn't finish.
+export const aiGhostTimeS = (best: BestRun): number | null =>
+  best.ai ? simulateRace(ghostSetup(best, best.carId)).racers[1]?.finishTimeS ?? null : null;
 
 export type RunCheck = {
   readonly timeS: number | null; // null: didn't finish inside the limit
@@ -139,12 +149,13 @@ const parseCondition = (v: unknown): Condition | null => {
 export const parseBestRun = (v: unknown): BestRun | null => {
   if (!isRecord(v)) return null;
   const { ownerId, ownerName, rank, carId, difficulty, finishM, timeS, at } = v;
+  const ai = typeof v.ai === "string" && v.ai in DIFFICULTIES ? (v.ai as Difficulty) : undefined; // the house level too
   const condition = parseCondition(v.condition);
   const taps = parseTaps(v.taps);
   if (typeof ownerId !== "string" || typeof ownerName !== "string" || !isRank(rank)) return null;
   if (typeof carId !== "string" || !carOf(carId) || !isDifficulty(difficulty) || !condition || !taps) return null;
   if (!isNum(finishM) || finishM <= 0 || !isTime(timeS) || !isTime(at)) return null;
-  return { ownerId, ownerName, rank, carId, condition, difficulty, finishM, timeS, taps, at };
+  return { ownerId, ownerName, rank, carId, condition, difficulty, finishM, timeS, taps, at, ...(ai && { ai }) };
 };
 
 // ── FOR YOU: "Kay beat your run" ──

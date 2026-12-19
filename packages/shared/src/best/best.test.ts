@@ -6,6 +6,7 @@ import {
   NOTICE_LIMIT,
   addNotice,
   bestPath,
+  aiGhostTimeS,
   checkRun,
   runAccuracy,
   ghostSetup,
@@ -19,7 +20,7 @@ import {
   type BestNotice,
   type BestRun,
 } from "./best";
-import { simulateRace } from "../sim/race";
+import { MAX_RACE_S, simulateRace } from "../sim/race";
 
 const GOOD = [
   { t: -0.2, type: "launch" },
@@ -149,4 +150,28 @@ describe("FOR YOU tries", () => {
     expect(runAccuracy(best)).toBe(a);
     expect(runAccuracy({ ...best, carId: "no-such-car" })).toBeNull();
   });
+
+describe("a crew driver's Beat My Run", () => {
+  const crewBest = (): BestRun => ({ ...ghost(), taps: [], ai: "elite" });
+
+  it("the ghost is their AI, so it shifts and finishes, and every try meets the same drive", () => {
+    const t = aiGhostTimeS(crewBest());
+    expect(t).not.toBeNull();
+    expect(t!).toBeLessThan(MAX_RACE_S);
+    expect(aiGhostTimeS(crewBest())).toBe(t); // seeded by the run
+    expect(ghostSetup(crewBest(), crewBest().carId).racers[1]?.kind).toBe("ai");
+  });
+
+  it("a player's run is still a replay of their taps", () => {
+    expect(aiGhostTimeS(ghost())).toBeNull();
+    expect(ghostSetup(ghost(), ghost().carId).racers[1]?.kind).toBe("human");
+  });
+
+  it("the ai level survives the trip to the phone", () => {
+    const sent = JSON.parse(JSON.stringify({ ...crewBest(), timeS: 6.5 }));
+    expect(parseBestRun(sent)?.ai).toBe("elite");
+    expect(parseBestRun({ ...sent, ai: "legend" })?.ai).toBe("legend");
+    expect(parseBestRun({ ...sent, ai: "boss" })?.ai).toBeUndefined();
+  });
+});
 });

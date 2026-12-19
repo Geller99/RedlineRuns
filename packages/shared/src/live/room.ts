@@ -11,7 +11,7 @@ import { FRESH_CONDITION, type Condition } from "../sim/drivers";
 import { COUNTDOWN_SECONDS, isValidLog, type RaceInput } from "../sim/inputs";
 import { MAX_RACE_S } from "../sim/race";
 import { crewLossRefund, leavePenaltyFor, potFor, refillIfBroke, type LedgerReason } from "./money";
-import { acceptTap, addLagSample, judge, lagSeconds, liveSetup, raceTimeAt, standingsAt } from "./referee";
+import { acceptTap, addLagSample, judge, liveSetup, raceTimeAt, standingsAt } from "./referee";
 import type { ClientMessage, CloseReason, ErrorCode, RacerSetup, RankChange, RoomNotice, RoomPhase, RoomSettings, RoomView, ServerMessage } from "./protocol";
 
 // The rules of a live room, as pure functions: (room, event, now) → new room + messages to send + money to save.
@@ -497,8 +497,7 @@ const onTap = (room: Room, playerId: string, input: RaceInput, now: number): Ste
   if (room.phase !== "racing" || !race) return fail(room, playerId, "not_now");
   const seat = race.playerIds.indexOf(playerId);
   const log = race.logs[seat];
-  const me = room.players.find((p) => p.playerId === playerId);
-  const accepted = acceptTap(input, raceTimeAt(race.startAt, now), lagSeconds(me?.lagMs ?? []));
+  const accepted = acceptTap(input, raceTimeAt(race.startAt, now)); // counts when made, up to 0.5 s late
   if (!log || !accepted || !isValidLog([...log, accepted])) return nothing(room); // out of order or a second launch: dropped
   const logs = race.logs.map((l, i) => (i === seat ? [...l, accepted] : l));
   const next: Room = { ...room, race: { ...race, logs } };

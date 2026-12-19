@@ -19,23 +19,11 @@ describe("referee", () => {
     expect(raceTimeAt(10_000, 13_000)).toBe(0);
   });
 
-  it("a tap counts when made if it arrived within the measured lag", () => {
-    expect(acceptTap({ t: 2.0, type: "shift" }, 2.08, 0.1)).toEqual({ t: 2.0, type: "shift" }); // 80 ms late, 100 ms lag: fine
-  });
-
-  it("a tap older than the lag is moved back by the lag only", () => {
-    const tap = acceptTap({ t: 2.0, type: "shift" }, 2.3, 0.1)!; // claims 300 ms ago, the phone's lag is 100 ms
-    expect(tap.t).toBeCloseTo(2.2);
-  });
-
-  it("never moves a tap back more than LATE_TAP_S, whatever the lag", () => {
-    const tap = acceptTap({ t: 1.0, type: "shift" }, 3.0, 2)!;
-    expect(tap.t).toBeCloseTo(3.0 - LATE_TAP_S);
-  });
-
-  it("a tap from the future counts now; a launch after the green is dropped", () => {
-    expect(acceptTap({ t: 5, type: "shift" }, 2, 0.1)).toEqual({ t: 2, type: "shift" });
-    expect(acceptTap({ t: -0.2, type: "launch" }, 0.5, 0.1)).toBeNull();
+  it("taps count when made, unless too late or from the future", () => {
+    expect(acceptTap({ t: 2.0, type: "shift" }, 2.3)).toEqual({ t: 2.0, type: "shift" }); // 0.3 s late: fine
+    expect(acceptTap({ t: 2.0, type: "shift" }, 2.0 + LATE_TAP_S + 0.1)).toEqual({ t: 2.6, type: "shift" }); // too late: counts now
+    expect(acceptTap({ t: 5, type: "shift" }, 2)).toEqual({ t: 2, type: "shift" }); // from the future: counts now
+    expect(acceptTap({ t: -0.2, type: "launch" }, 0.5)).toBeNull(); // a launch that lands after the green is dropped
   });
 
   it("lag is half the middle round trip of the last 5, capped", () => {

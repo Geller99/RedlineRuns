@@ -314,11 +314,11 @@ describe("V2: lag, ranks and the race record", () => {
     expect(stepRoom(r, say("jay", { type: "echo", at: 9000 }), 1200).room?.players[1]?.lagMs).toEqual([120]); // from the future
   });
 
-  it("a late tap is moved back by the measured lag only", () => {
-    // Jay's phone: 200 ms round trips → 100 ms one way. His tap claims 400 ms ago.
+  it("a tap up to 0.5 s late counts when it was made, whatever the ping", () => {
+    // Jay's phone: 200 ms round trips → 100 ms one way. His tap claims 400 ms ago: still inside the late window.
     const r = run(racing(), [say("jay", { type: "echo", at: 7000 }), 7200]).room!;
     const step = stepRoom(r, say("jay", { type: "tap", input: { t: 1.0, type: "shift" } }), green + 1400);
-    expect(step.room?.race?.logs[1]?.[0]?.t).toBeCloseTo(1.3);
+    expect(step.room?.race?.logs[1]?.[0]?.t).toBeCloseTo(1.0);
   });
 
   it("sends each driver their rank before and after; the loser's bar moves down", () => {

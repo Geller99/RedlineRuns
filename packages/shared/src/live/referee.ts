@@ -10,14 +10,14 @@ import type { RaceOutcome } from "./room";
 // The referee: the server replays both drivers' taps through the same physics the phones run,
 // and its answer is final. Pure functions: the room calls them, tests call them.
 
-export const LATE_TAP_S = 0.5; // the most a tap is ever moved back, whatever a phone's ping
+export const LATE_TAP_S = 0.5; // a tap may arrive this late and still count at the moment it was made
 const FUTURE_TAP_S = 0.25; // allowance for clocks: a tap can't claim to be from further in the future than this
 const SETTLE_AFTER_S = 3; // once someone finishes, the other car gets this long before the result is final
 
 // ── Lag: the server times each phone itself ──
 // It sends a probe stamped with its own clock; the phone echoes it straight back. The round trip is
 // measured on the server's clock alone, so a phone can't claim a better (or worse) ping than it has,
-// beyond answering slowly, and that only ever earns up to LATE_TAP_S.
+// beyond answering slowly. Measured and kept, but no longer used to time taps (see acceptTap).
 
 export const LAG_SAMPLES = 5; // the last 5 round trips count
 export const DEFAULT_LAG_S = 0.1; // no echo yet: a typical phone connection
@@ -56,12 +56,12 @@ export const liveSetup = (
 // Race time (s) at a server moment: 0 at the green light, −3 when the countdown starts.
 export const raceTimeAt = (startAt: number, now: number): number => (now - startAt) / 1000 - COUNTDOWN_SECONDS;
 
-// When a tap counts. `lagS` is this phone's one-way lag, as the server measured it.
-// Within the lag: when it was made. Older than that: moved back by the lag only (it can't claim more).
-// From the future: now. A launch that ends up after the green is dropped (no launch = bogged).
-export const acceptTap = (input: RaceInput, nowS: number, lagS: number): RaceInput | null => {
-  const earliest = nowS - Math.min(Math.max(0, lagS), LATE_TAP_S);
-  const t = input.t > nowS + FUTURE_TAP_S ? nowS : Math.max(input.t, earliest);
+// When a tap counts. On time (within the late window): when it was made. Too late: when the server
+// got it. From the future: now. A launch that ends up after the green is dropped (no launch = bogged).
+// Reverted from the lag-only rule: moving a tap back by any network jitter past the measured lag
+// pushed shifts past redline, so the server's race came out up to seconds slower than the phone's.
+export const acceptTap = (input: RaceInput, nowS: number): RaceInput | null => {
+  const t = input.t < nowS - LATE_TAP_S || input.t > nowS + FUTURE_TAP_S ? nowS : input.t;
   if (input.type === "launch" && t >= 0) return null;
   return { t, type: input.type };
 };

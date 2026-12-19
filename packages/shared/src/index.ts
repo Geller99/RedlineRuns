@@ -271,6 +271,7 @@ export {
   ghostSetup,
   liveNotices,
   parseBestNotice,
+  aiGhostTimeS,
   parseBestRun,
   parseBestRunRequest,
   parseBestRunResult,
