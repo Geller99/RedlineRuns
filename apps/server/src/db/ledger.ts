@@ -1,14 +1,12 @@
 import type { Currency, LedgerReason } from "@redline/shared";
 
-// The ledger: every change of money as its own row. A balance is never stored, only added up,
-// so it can't drift from the history that explains it.
+// The ledger: every change of money as its own row, the full history. The running CR total sits on the
+// user row (users.cr_balance): the database adds each new ledger row to it itself (trigger, migration 013),
+// so reading a balance is one row instead of adding up every money row the driver ever had.
 
-// A user's balance in one currency. No rows yet: 0.
-export const balanceOf = async (db: D1Database, userId: string, currency: Currency): Promise<number> => {
-  const row = await db
-    .prepare("SELECT COALESCE(SUM(amount), 0) AS balance FROM ledger WHERE user_id = ?1 AND currency = ?2")
-    .bind(userId, currency)
-    .first<{ balance: number }>();
+// A user's balance in one currency. No user yet: 0. CR is the only currency, so the CR total is the answer.
+export const balanceOf = async (db: D1Database, userId: string, _currency: Currency): Promise<number> => {
+  const row = await db.prepare("SELECT cr_balance AS balance FROM users WHERE id = ?1").bind(userId).first<{ balance: number }>();
   return row?.balance ?? 0;
 };
 
