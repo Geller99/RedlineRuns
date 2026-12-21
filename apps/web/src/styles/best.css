@@ -262,3 +262,52 @@
   align-items: center;
   gap: 10px;
 }
+
+/* YOUR CAR on the result: the car you raced, CHANGE goes back to the car picker (gold like DAILY) */
+.bm-car {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  color: white;
+  text-align: left;
+  background: #0f1520;
+  border: 1px solid #8a7140;
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bm-car > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.bm-car small {
+  display: block;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #9daac2;
+}
+
+.bm-car b {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bm-car em {
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #f3d083;
+}

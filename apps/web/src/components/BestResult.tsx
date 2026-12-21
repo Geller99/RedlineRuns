@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BEST_SIGNUP_BONUS, LIVE_START_CREDITS } from "@redline/shared";
+import { BEST_SIGNUP_BONUS, LIVE_START_CREDITS, roster } from "@redline/shared";
 import { bestResultLine, bestResultText } from "../game/bestText";
 import { shareClip, type ShareOutcome } from "../live/share";
 import { useAccount } from "../hooks/useAccount";
@@ -12,10 +12,12 @@ import "../styles/live.css";
 import "../styles/best.css";
 
 // After a best race (BestWon · BestLost): styled like the results sheet. VICTORY or DEFEAT against their best,
-// your time, the gap, accuracy, then SHARE VIDEO and RACE AGAIN. Guests also get the sign-up box with the bonus.
+// your time, the gap, accuracy, YOUR CAR (CHANGE goes back to the car picker), then SHARE VIDEO and RACE AGAIN.
+// Guests also get the sign-up box with the bonus.
 // LEAVE (top right, beside RACE REPORT) goes back to your own game.
 export const BestResult = () => {
   const best = useBest((s) => s.best);
+  const carId = useBest((s) => s.carId);
   const check = useBest((s) => s.check);
   const server = useBest((s) => s.server);
   const report = useBest((s) => s.report);
@@ -37,6 +39,7 @@ export const BestResult = () => {
   if (!best || !check) return null;
   const text = bestResultText(check, best.ownerName);
   const yours = myId === best.ownerId; // racing your own link: nobody gets told
+  const car = roster.find((c) => c.id === carId); // the whole roster: a retired car still has its name
   const videoLabel =
     clip === "recording" ? "PREPARING…" : clip === "unsupported" || clip === "none" ? "NO VIDEO HERE" : video === "saved" ? "VIDEO SAVED ✓" : "SHARE VIDEO";
 
@@ -66,6 +69,14 @@ export const BestResult = () => {
       </div>
       <p className="result-line">{bestResultLine(report?.accuracy ?? null, best.ownerName, yours)}</p>
       {expanded && <RaceReport report={report} bestS={null} newBest={false} distanceM={best.finishM} />}
+      {/* YOUR CAR: the car you just raced; tap to swap cars, then RACE from the line */}
+      <button type="button" className="bm-car" onClick={useBest.getState().pit}>
+        <span>
+          <small>YOUR CAR</small>
+          <b>{car ? `${car.displayName} · ${car.engineName}` : "Pick a car"}</b>
+        </span>
+        <em>CHANGE ›</em>
+      </button>
       <div className="result-actions live-actions bm-actions">
         <button
           type="button"
