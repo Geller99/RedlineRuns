@@ -28,6 +28,7 @@ type BestState = {
   readonly open: (name: string, carId: string) => Promise<void>;
   readonly close: () => void;
   readonly setCar: (carId: string) => void;
+  readonly pit: () => void;
   readonly setGuestName: (name: string) => void;
   readonly race: () => void;
   readonly finish: (taps: InputLog, report: RaceReport | null) => Promise<void>;
@@ -71,6 +72,13 @@ export const useBest = create<BestState>()((set, get) => ({
     const { best, status } = get();
     if (status === "racing") return;
     set(best ? { carId, setup: ghostSetup(best, carId), status: "entry" } : { carId });
+  },
+
+  // CHANGE on the result: back to the entry screen (car picker, RACE) with the ghost waiting at the line.
+  pit: () => {
+    const { best, carId } = get();
+    if (!best) return;
+    set({ status: "entry", setup: ghostSetup(best, carId), check: null, server: null, report: null });
   },
 
   setGuestName: (guestName) => {
