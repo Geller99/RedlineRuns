@@ -9,7 +9,8 @@ type GarageCardProps = {
   readonly lastWear: Wear | null; // what the last race cost this car (or this one so far, while racing)
   readonly heat: number | null; // engine temp where the last race ended
   readonly busy: boolean; // mid-race: no repairs
-  readonly onRepair: (part: Part) => void; // opens the quote
+  readonly onRepair: (part: Part) => void; // offline: opens the quote · live: buys the repair at once
+  readonly prices?: Partial<Record<Part, string>>; // live: each part's price ("FIX · 33 CR"); no entry = can't fix
 };
 
 const stateLabel = (worst: number): string =>
@@ -44,12 +45,14 @@ const TireIcon = () => (
 
 const NO_WEAR: Wear = { engine: 0, tires: 0 };
 
-export const GarageCard = ({ condition, lastWear, heat, busy, onRepair }: GarageCardProps) => {
+export const GarageCard = ({ condition, lastWear, heat, busy, onRepair, prices }: GarageCardProps) => {
   const wear = lastWear ?? NO_WEAR;
   const worst = Math.min(condition.engineHealth, condition.tireHealth);
   const tile = (part: Part) => ({
     live: busy, // busy = racing: that's when drops should pop
-    disabled: busy || (part === "engine" ? condition.engineHealth : condition.tireHealth) >= 100,
+    // Live, a part with no price can't be fixed (already 100%, or not enough credits)
+    disabled: busy || (prices ? prices[part] === undefined : (part === "engine" ? condition.engineHealth : condition.tireHealth) >= 100),
+    note: prices?.[part],
     onClick: () => onRepair(part),
   });
 

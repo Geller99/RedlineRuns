@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { needsCarCheck, garageCar, type GarageReport, type Service } from "@redline/shared";
 import { fetchGarage, repairCar } from "../live/api";
+import { useLiveGarage } from "./useLiveGarage";
 import { useLiveRoom } from "./useLiveRoom";
 
 // The car check before going live: only when your car's engine or tires are under 75%.
@@ -20,8 +21,12 @@ type CarCheckState = {
   readonly openPit: (carId: string) => Promise<boolean>;
 };
 
-// The header's live wallet follows the garage's balance (a repair spends from it).
-const syncWallet = (report: GarageReport): void => useLiveRoom.setState({ wallet: report.balance });
+// The header's live wallet follows the garage's balance (a repair spends from it), and so does the desktop
+// right panel's garage.
+const syncWallet = (report: GarageReport): void => {
+  useLiveRoom.setState({ wallet: report.balance });
+  useLiveGarage.setState({ report });
+};
 
 export const useCarCheck = create<CarCheckState>()((set, get) => ({
   carId: null,
