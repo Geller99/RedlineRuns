@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { Condition, Wear } from "@redline/shared";
 import type { Bank } from "../game/bank/bank";
 import { wornCondition } from "../game/liveWear";
@@ -16,12 +17,19 @@ type GarageProps = {
   readonly busy: boolean; // mid-race: no repairs
 };
 
+const sameCondition = (a: Condition, b: Condition): boolean => a.engineHealth === b.engineHealth && a.tireHealth === b.tireHealth;
+
 // Desktop: the condition card plus the shop. While racing, the card shows live wear and temp.
 export const Garage = ({ bank, carId, condition, lastWear, heat, busy }: GarageProps) => {
   const shop = useRepairShop(bank, carId);
   const live = useLiveRace((s) => s.wear); // this race's wear so far; null when no race is running
   const liveHeat = useLiveRace((s) => s.heat); // engine temp right now, while racing
-  const shown = live ? wornCondition(condition, live) : condition; // tiles tick down as you drive
+  // The condition the race started from. Live, the server takes the race's wear off at the finish and sends the
+  // new condition; once it differs from this, the wear is already in it and must not be taken off twice.
+  const startRef = useRef(condition);
+  if (!live) startRef.current = condition; // no race running: keep it current
+  const counted = live !== null && !sameCondition(condition, startRef.current);
+  const shown = live && !counted ? wornCondition(condition, live) : condition; // tiles tick down as you drive
 
   return (
     <>
