@@ -60,7 +60,7 @@ export const BestEntry = ({ config }: BestEntryProps) => {
       )}
       {!signedIn && guestName.trim() !== "" && !nameOk && <p className="acc-error">3–8 letters, numbers or _</p>}
       <div className="pit-car">
-        <CarSelect config={{ ...config, carId }} onChange={(next) => setCar(next.carId)} disabled={racing} />
+        <CarSelect config={{ ...config, carId }} onChange={(next) => setCar(next.carId)} disabled={racing} allOpen />
       </div>
       <button type="button" className="race-start bm-race" disabled={!nameOk || racing} onClick={race}>RACE</button>
       <p className="bm-note">

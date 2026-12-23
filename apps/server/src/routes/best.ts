@@ -1,6 +1,5 @@
 import { Hono } from "hono";
-import { touchPeak } from "../db/peak";
-import { BEST_RUNS_PER_HOUR, canDriveId, checkRun, parseBestRunRequest, parseDriverName } from "@redline/shared";
+import { BEST_RUNS_PER_HOUR, checkRun, parseBestRunRequest, parseDriverName } from "@redline/shared";
 import type { AppEnv } from "../env";
 import { readSession } from "../auth/session";
 import { countRecentTries, loadBest, saveTry } from "../db/best";
@@ -31,8 +30,8 @@ bestRoutes.post("/:name/runs", async (c) => {
   const name = userId ? await loadName(db, userId) : req.name;
   if (!name) return c.json({ error: "bad_request" }, 400); // a guest without a name, or an account still picking one
 
-  // A Kami car takes the rank that opens it: a guest has none, so guests race the open tiers.
-  if (!canDriveId(req.carId, userId ? await touchPeak(db, userId) : "ROOKIE")) return c.json({ error: "rank_locked" }, 403);
+  // Every car is open in Beat My Run, Kami included, guests too: no money, no wear, no rank, so the fair race is
+  // any car against the run. Rank locks are for live races only.
   const loaded = await loadBest(db, ownerName);
   if (!loaded) return c.json({ error: "no_best" }, 404);
   const now = Date.now();

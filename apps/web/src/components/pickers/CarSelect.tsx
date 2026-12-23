@@ -14,12 +14,14 @@ const CARS_BY_TIER = TIERS.map((tier) => ({
 
 type CarSelectProps = PickerProps & {
   readonly short?: boolean; // names only (the RACE tab, where the wrench sits beside it); otherwise name · engine
+  readonly allOpen?: boolean; // Beat My Run: every car open, LIVE on or off (no money, wear or rank on it)
 };
 
 // Every car, by tier. Offline every car is open. With LIVE on, rank-locked cars (Kami, boosted versions) open with
 // your best rank ever: the ones you haven't opened are greyed out and can't be picked, with the rank that opens
 // them ("Ferrari Enzo · 🔒 WANTED"). It's the phone's own picker, so a lock is words, not colours.
-export const CarSelect = ({ config, onChange, disabled, short = false }: CarSelectProps) => {
+// Beat My Run passes allOpen: anyone can race a run in any car.
+export const CarSelect = ({ config, onChange, disabled, short = false, allOpen = false }: CarSelectProps) => {
   const peak = useAccount((s) => s.me?.peak ?? "ROOKIE");
   const live = useLiveMode((s) => s.live); // locks are for live races only
   return (
@@ -31,7 +33,7 @@ export const CarSelect = ({ config, onChange, disabled, short = false }: CarSele
       {CARS_BY_TIER.map(({ tier, cars }) => (
         <optgroup key={tier} label={TIER_LABELS[tier]}>
           {cars.map((car) => {
-            const open = !live || canDrive(car, peak);
+            const open = allOpen || !live || canDrive(car, peak);
             const name = short ? car.displayName : `${car.displayName} · ${car.engineName}`;
             return (
               <option key={car.id} value={car.id} disabled={!open}>
