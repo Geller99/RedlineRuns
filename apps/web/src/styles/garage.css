@@ -169,3 +169,12 @@
 .wear-line {
   font-variant-numeric: tabular-nums;
 }
+/* Live: the repair's price under the label ("FIX · 33 CR"), like the pit lane's tiles */
+.condition-note {
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  color: #ffb3bc;
+}
